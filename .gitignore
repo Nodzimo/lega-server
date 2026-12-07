@@ -1,0 +1,5 @@
+# JetBrains IDE files and shared project dictionary
+/.idea/*
+!/.idea/dictionaries/
+/.idea/dictionaries/*
+!/.idea/dictionaries/project.xml
