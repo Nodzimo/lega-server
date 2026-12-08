@@ -1,6 +1,7 @@
 <component name="ProjectDictionaryState">
   <dictionary name="project">
     <words>
+      <w>clientprefs</w>
       <w>condebug</w>
       <w>errorlevel</w>
       <w>gamedata</w>
@@ -9,6 +10,7 @@
       <w>pwsh</w>
       <w>scalefactor</w>
       <w>setlocal</w>
+      <w>sourcemod</w>
       <w>srcds</w>
       <w>steamcmd</w>
     </words>
