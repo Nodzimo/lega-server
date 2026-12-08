@@ -2,7 +2,18 @@
 
 Lega Server builds and runs Left 4 Dead 2 dedicated servers on Windows and Linux.
 
-- Resolve paths relative to the script or repository. Keep versioned configuration independent of machine-specific paths.
-- Set arguments and configuration values explicitly when they select a required input or change behavior for a concrete reason. Verify defaults before relying on them.
+- Resolve paths relative to the script or repository. Keep versioned configuration independent of machine-specific
+  paths.
+- Set arguments and configuration values explicitly when they select a required input or change behavior for a concrete
+  reason. Verify defaults before relying on them.
 
-See [Windows dedicated server](docs/agent-operating-charter/windows-dedicated-server.md) for platform reference facts and [Backlog](backlog/README.md) for deferred work.
+## References
+
+- [Windows dedicated server](docs/agent-operating-charter/windows-dedicated-server.md) for SteamCMD, ports, and host
+  resources.
+- [Launch arguments](docs/agent-operating-charter/server-launch-arguments.md) for the Windows launcher.
+- [Server file consistency](docs/agent-operating-charter/server-file-consistency.md) for the server profile and
+  whitelist behavior.
+- [Server content trimming](docs/agent-operating-charter/server-content-trimming.md) for the procedure and measured
+  results.
+- [Backlog](backlog/README.md) for deferred work.
