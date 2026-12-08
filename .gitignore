@@ -3,3 +3,6 @@
 !/.idea/dictionaries/
 /.idea/dictionaries/*
 !/.idea/dictionaries/project.xml
+
+# Local game server files
+/local/
