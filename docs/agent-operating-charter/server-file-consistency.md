@@ -1,7 +1,8 @@
 # Server File Consistency
 
 `sv_consistency` controls whether L4D2 enforces consistency for critical files when a client joins. The default is `1`.
-Set `sv_consistency 0` in `left4dead2/cfg/server.cfg` for the trimmed server profile.
+The [shared server configuration](../../servers/l4d2/base/common/left4dead2/cfg/server.cfg) sets `sv_consistency 0` for
+the trimmed build.
 [L4D2 cvar reference](https://steamcommunity.com/sharedfiles/filedetails/?id=3541480094).
 
 ## File rules

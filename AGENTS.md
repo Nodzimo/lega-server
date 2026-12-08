@@ -12,6 +12,8 @@ Lega Server builds and runs Left 4 Dead 2 dedicated servers on Windows and Linux
 - [Windows dedicated server](docs/agent-operating-charter/windows-dedicated-server.md) for SteamCMD, ports, and host
   resources.
 - [Launch arguments](docs/agent-operating-charter/server-launch-arguments.md) for the Windows launcher.
+- [Server commands](docs/agent-operating-charter/server-commands.md) for status and performance queries.
+- [Server layout](docs/agent-operating-charter/server-layout.md) for build inputs and assembly order.
 - [Server file consistency](docs/agent-operating-charter/server-file-consistency.md) for the server profile and
   whitelist behavior.
 - [Server content trimming](docs/agent-operating-charter/server-content-trimming.md) for the procedure and measured
