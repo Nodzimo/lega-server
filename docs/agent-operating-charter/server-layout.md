@@ -35,5 +35,21 @@ Use the same selection rule for each game and identify the loaded package with `
    destination require an explicit replacement that identifies the destination and the selected provider.
 4. Apply launch-time settings to the selected instance. Each instance owns its writable data and logs.
 
+## Apply Packages And Configuration
+
+Apply the repository files to a stopped server after installation and trimming. On Windows, run
+[`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd). For a Linux installation, run
+`python3 scripts/assemble-server.py linux` from the repository root. The assembler uses
+`local/servers/<platform>/` and reads the private inputs from the sibling `lega-private` checkout.
+
+The assembler applies the platform packages, then the common and platform base files from both repositories.
+Two inputs in the same layer cannot supply the same destination. A later layer can replace a file from an earlier
+layer.
+
+Each run copies new and changed files and leaves matching files in place. It removes obsolete files from MetaMod's
+`bin/` and SourceMod's `bin/`, `extensions/`, `gamedata/`, `plugins/`, `translations/`, and
+`configs/sql-init-scripts/`. Manage the contents of those directories through the repository. Shared configuration
+directories receive individual files. Install from a clean game base when retiring an override of a stock game file.
+
 Keep downloaded archives in `local/downloads/`, unpacked tools in `local/tools/`, and local installations in
 `local/servers/`. Use the source tree to build plugins and the layers to copy deployment files.
