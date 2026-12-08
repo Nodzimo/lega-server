@@ -7,6 +7,9 @@ and Linux. Each package contains the files selected for deployment on its platfo
 Selecting files by game, architecture, and feature reduces the number of files copied during assembly and makes
 package upgrades easier to review. Apply the same selection to both platforms.
 
+Keep upstream configuration when its unused entries have no effect on server behavior or logs. This keeps the
+configuration diff small across SourceMod upgrades.
+
 ## Package Footprint
 
 Measurements use the unpacked upstream releases and the selected files in the server packages. Sizes are sums of file
@@ -15,9 +18,9 @@ lengths in MiB.
 | Package                        | Upstream size | Package size | Upstream files | Package files |
 |--------------------------------|--------------:|-------------:|---------------:|--------------:|
 | MetaMod 1.12.0.1231, Windows   |         10.87 |         0.48 |             36 |             4 |
-| SourceMod 1.12.0.7264, Windows |        144.88 |        59.20 |          1,114 |           106 |
+| SourceMod 1.12.0.7264, Windows |        144.88 |        59.17 |          1,114 |            96 |
 | MetaMod 1.12.0.1231, Linux     |         11.32 |         0.56 |             30 |             5 |
-| SourceMod 1.12.0.7264, Linux   |        168.47 |        63.42 |          1,093 |           106 |
+| SourceMod 1.12.0.7264, Linux   |        168.47 |        63.39 |          1,093 |            96 |
 
 The package selection removes about 90% of the files copied when assembling either platform.
 
@@ -29,12 +32,23 @@ The package selection removes about 90% of the files copied when assembling eith
 - In `extensions/`, keep the shared x86 extensions and the `sdkhooks.ext.2.l4d2` and `sdktools.ext.2.l4d2` variants.
   Omit x64 binaries and modules for other games, including the `l4d` variants for the first Left 4 Dead.
 - Deploy compiled `.smx` plugins. Keep the active stock plugin set for administration and player features, with
-  file-based
-  admin configuration. Exclude the optional plugins shipped in `plugins/disabled/` and `nextmap.smx`, which is
+  file-based admin configuration. Exclude the optional plugins shipped in `plugins/disabled/` and `nextmap.smx`, which
+  is
   incompatible with L4D2. Keep the compiler, includes, and stock plugin source out of the runtime package.
 - Keep English phrase files under `translations/` and their Russian counterparts under `translations/ru/` for the
   selected plugins and SourceMod itself. When removing a plugin, check its `LoadTranslations` calls and remove a phrase
   file only when no retained component loads it.
+
+## Configuration
+
+- Keep the stock `maplists.cfg`. Its map lists are read by name, so sections for omitted plugins can remain.
+- Keep the stock `languages.cfg`. SourceMod skips missing localized phrase files without logging a warning.
+  The package supplies English and Russian translations.
+  [SourceMod translation loader](https://github.com/alliedmodders/sourcemod/blob/master/core/logic/Translator.cpp#L2444-L2478).
+- Keep War Mode and its admin menu entries. Administrators can use it to troubleshoot with a reduced plugin set.
+- Omit `configs/sql-init-scripts/`. The base uses file-based admins, and Client Preferences creates its own SQLite
+  tables. Keep `configs/databases.cfg` and the SQLite driver for Client Preferences.
+  [Client Preferences initialization](https://github.com/alliedmodders/sourcemod/blob/master/extensions/clientprefs/extension.cpp).
 
 ## Gamedata
 
