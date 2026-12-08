@@ -4,6 +4,7 @@
 
 | Path                           | Contents                                                                                                         |
 |--------------------------------|------------------------------------------------------------------------------------------------------------------|
+| `packages/<package>/<target>/` | Runtime files for a dependency selected by a profile.                                                            |
 | `base/<target>/`               | Files shared by every Lega L4D2 build.                                                                           |
 | `profiles/<profile>/<target>/` | Files for a selected package and configuration set.                                                              |
 | `instances/<id>/<target>/`     | Files specific to one server process. Use a stable instance ID independent of its hostname, port, and game mode. |
@@ -12,6 +13,16 @@
 Each file under a target is addressed relative to the installed server root. For example,
 [`base/common/left4dead2/cfg/server.cfg`](../../servers/l4d2/base/common/left4dead2/cfg/server.cfg) becomes
 `left4dead2/cfg/server.cfg` in the installation. Targets are `common`, `windows`, and `linux`.
+
+## Third-Party Packages
+
+Pin the upstream release and select runtime files for the game, operating system, and dedicated server architecture.
+Place the selected files under the platform directory, preserving their paths relative to the installed server root.
+
+The [L4D2 MetaMod package](../../servers/l4d2/packages/metamod/) targets x86 on Windows and Linux. The package
+includes the game-specific MetaMod module and the platform loader referenced by `addons/metamod.vdf`.
+Use the same selection rule for each game and identify the loaded package with `meta version`.
+[MetaMod installation guide](https://wiki.alliedmods.net/Installing_Metamod:Source).
 
 ## Assembly Order
 
