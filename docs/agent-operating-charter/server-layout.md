@@ -24,6 +24,8 @@ includes the game-specific MetaMod module and the platform loader referenced by 
 Use the same selection rule for each game and identify the loaded package with `meta version`.
 [MetaMod installation guide](https://wiki.alliedmods.net/Installing_Metamod:Source).
 
+[SourceMod packages](sourcemod-packages.md) defines the runtime files selected for L4D2 on Windows and Linux.
+
 ## Assembly Order
 
 1. Prepare the game installation for the target platform and apply [content trimming](server-content-trimming.md).
