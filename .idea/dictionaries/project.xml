@@ -4,6 +4,7 @@
       <w>errorlevel</w>
       <w>nodzimo</w>
       <w>pwsh</w>
+      <w>setlocal</w>
       <w>srcds</w>
       <w>steamcmd</w>
     </words>
