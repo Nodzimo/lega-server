@@ -23,6 +23,10 @@ jobs:
         with:
           persist-credentials: false
 
+      # Docker 29.4.2 on the hosted runner breaks 32-bit SteamCMD.
+      - name: Set up Docker Engine
+        uses: docker/setup-docker-action@7ec28a010822b4626af4874f9448a4b05ac6f3e5 # v5.6.0
+
       - name: Build Linux server image
         run: |
           docker build --platform linux/amd64 --file docker/linux-dev/Dockerfile \
