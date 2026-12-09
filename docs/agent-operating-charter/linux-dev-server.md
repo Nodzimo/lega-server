@@ -35,17 +35,20 @@ writable data across container replacements.
 
 The [container entrypoint](../../docker/linux-dev/start.sh) checks for `srcds_linux`, trims the game base when
 `.lega-prepared` is absent, and applies the Linux packages and both repositories' configuration at every start.
-The installer clears the marker on entry so the next start trims an updated or validated installation again. The
-launcher mounts the assembly scripts and both server input trees read-only.
+The installer clears the marker on entry so the next start trims an updated or validated installation again.
+The image includes the assembly and trimming scripts, Linux packages, and public base files. The launcher mounts
+the private server input tree read-only. The game installation lives in the external volume.
 [Assembly order and file ownership](server-layout.md#apply-packages-and-configuration).
 
 The [Dockerfile](../../docker/linux-dev/Dockerfile) uses Canonical's Ubuntu 26.04 LTS container image to keep Linux
 dependencies on the Ubuntu package base. The image targets `linux/amd64` and enables `i386` for SteamCMD and the x86
 L4D2 runtime. It installs `steamcmd:i386` from Multiverse and preseeds the package's license prompt with `debconf`
 for unattended image builds. The image includes `python3` for trimming and assembly and `ca-certificates` for HTTPS
-certificate validation. SteamCMD and SRCDS run as `steam`.
+certificate validation. SteamCMD and SRCDS run as `steam`. The build uses the public checkout as its context
+and [.dockerignore](../../.dockerignore) limits that context to the runtime inputs.
 [Official Ubuntu image](https://hub.docker.com/_/ubuntu/),
-[Ubuntu SteamCMD package](https://packages.ubuntu.com/resolute/i386/steamcmd).
+[Ubuntu SteamCMD package](https://packages.ubuntu.com/resolute/i386/steamcmd),
+[Docker build context](https://docs.docker.com/build/concepts/context/#dockerignore-files).
 
 During the image build, `steamcmd +quit` initializes SteamCMD and supplies the 32-bit `steamclient.so` under
 `$HOME/.local/share/Steam/steamcmd/linux32/`. Linking that directory as `$HOME/.steam/sdk32` makes the SteamCMD

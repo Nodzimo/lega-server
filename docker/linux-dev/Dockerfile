@@ -10,12 +10,15 @@ RUN dpkg --add-architecture i386 \
 RUN useradd --create-home --shell /bin/sh steam \
     && install --directory --owner=steam --group=steam /workspace/lega-server/local/servers/linux
 
-COPY start.sh /usr/local/bin/start-linux-dev
+COPY docker/linux-dev/start.sh /usr/local/bin/start-linux-dev
 RUN sed --in-place 's/\r$//' /usr/local/bin/start-linux-dev
 
 ENV HOME=/home/steam
 USER steam
 RUN /usr/games/steamcmd +quit \
     && ln --symbolic --force --no-dereference "$HOME/.local/share/Steam/steamcmd/linux32" "$HOME/.steam/sdk32"
+
+COPY scripts/ /workspace/lega-server/scripts/
+COPY servers/l4d2/ /workspace/lega-server/servers/l4d2/
 
 ENTRYPOINT ["/bin/sh", "/usr/local/bin/start-linux-dev"]
