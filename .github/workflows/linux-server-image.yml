@@ -16,7 +16,6 @@ jobs:
         shell: bash
     env:
       IMAGE_NAME: ghcr.io/nodzimo/lega-server
-      IMAGE_TAG: sha-${{ github.sha }}
     steps:
       - name: Check out repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -30,11 +29,11 @@ jobs:
       - name: Build Linux server image
         run: |
           docker build --platform linux/amd64 --file docker/linux-dev/Dockerfile \
-            --tag "$IMAGE_NAME:$IMAGE_TAG" .
+            --tag "$IMAGE_NAME" .
 
       - name: Check image contents
         run: |
-          docker run --rm --entrypoint /bin/sh "$IMAGE_NAME:$IMAGE_TAG" -o errexit -c '
+          docker run --rm --entrypoint /bin/sh "$IMAGE_NAME" -o errexit -c '
             root=/workspace/lega-server
             python3 "$root/scripts/assemble-server.py" --help
             python3 "$root/scripts/trim-server.py" --help
@@ -51,7 +50,17 @@ jobs:
           GHCR_TOKEN: ${{ github.token }}
         run: |
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          image="$IMAGE_NAME:$IMAGE_TAG"
-          docker push "$image"
-          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$image")
-          printf 'Image for deployment\n\n`%s@%s`\n' "$IMAGE_NAME" "$digest" >> "$GITHUB_STEP_SUMMARY"
+          docker push "$IMAGE_NAME"
+
+      - name: Trigger Coolify deployment
+        env:
+          COOLIFY_DEPLOY_WEBHOOK: ${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_DEPLOY_WEBHOOK" ]; then
+            echo "Coolify deploy webhook is not configured."
+            exit 0
+          fi
+
+          curl --fail-with-body --silent --show-error --request POST \
+            --header "Authorization: Bearer $COOLIFY_TOKEN" "$COOLIFY_DEPLOY_WEBHOOK"
