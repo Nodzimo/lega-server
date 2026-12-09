@@ -6,9 +6,11 @@
       <w>errexit</w>
       <w>errorlevel</w>
       <w>gamedata</w>
+      <w>gameinfo</w>
       <w>metamod</w>
       <w>nodzimo</w>
       <w>pwsh</w>
+      <w>rcon</w>
       <w>scalefactor</w>
       <w>setlocal</w>
       <w>sourcemod</w>

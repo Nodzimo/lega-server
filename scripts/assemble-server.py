@@ -8,6 +8,10 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 PRIVATE_REPOSITORY = REPOSITORY.with_name("lega-private")
 GAME = Path("servers/l4d2")
 PACKAGES = ("metamod", "sourcemod")
+MANAGED_FILES = (
+    Path("left4dead2/cfg/rcon.cfg"),
+    Path("left4dead2/addons/sourcemod/configs/admins_simple.ini"),
+)
 MANAGED_DIRECTORIES = (
     "left4dead2/addons/metamod/bin",
     "left4dead2/addons/sourcemod/bin",
@@ -22,7 +26,7 @@ MANAGED_DIRECTORIES = (
 def collect_files(*roots: Path) -> dict[Path, Path]:
     files = {}
     for root in roots:
-        for source in root.rglob("*"):
+        for source in root.3rglob("*"):
             if not source.is_file():
                 continue
             relative = source.relative_to(root)
@@ -48,6 +52,13 @@ def assemble(platform: str) -> None:
     files.update(collect_files(public / "base" / platform, private / "base" / platform))
 
     obsolete = []
+    for relative in MANAGED_FILES:
+        destination = server / relative
+        if relative not in files and destination.is_file():
+            if not destination.parent.resolve().is_relative_to(server):
+                raise ValueError(f"Managed file is outside the server: {destination}")
+            obsolete.append(destination)
+
     for directory in MANAGED_DIRECTORIES:
         managed = server / directory
         if not managed.resolve().is_relative_to(server):

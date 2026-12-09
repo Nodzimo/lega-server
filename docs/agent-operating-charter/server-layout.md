@@ -50,8 +50,10 @@ destination. A later layer can replace a file from an earlier layer.
 
 Each run copies new and changed files and leaves matching files in place. It removes obsolete files from MetaMod's
 `bin/` and SourceMod's `bin/`, `extensions/`, `gamedata/`, `plugins/`, `translations/`, and
-`configs/sql-init-scripts/`. Manage the contents of those directories through the repository. Shared configuration
-directories receive individual files. Install from a clean game base when retiring an override of a stock game file.
+`configs/sql-init-scripts/`. Manage the contents of those directories through the repository. The assembler also
+removes `left4dead2/cfg/rcon.cfg` and SourceMod's `configs/admins_simple.ini` when their inputs are removed.
+Other shared configuration directories receive individual files. Install from a clean game base when retiring an
+override of a stock game file.
 
 Keep downloaded archives in `local/downloads/`, unpacked tools in `local/tools/`, and local installations in
 `local/servers/`.
