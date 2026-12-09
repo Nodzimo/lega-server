@@ -42,7 +42,9 @@ The current assembler reads `packages/` and `base/`. Apply those files to a stop
 [`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd). On Linux, run
 `python3 scripts/assemble-server.py linux`
 from the repository root or use the [Linux development launcher](linux-dev-server.md) to run it inside Docker.
-The assembler uses `local/servers/<platform>/` and reads the private inputs from the sibling `lega-private` checkout.
+The assembler writes to `local/servers/<platform>/` under `lega-server` and reads the private inputs from the
+sibling directory named `lega-private`. Locally, use sibling checkouts. In Docker, supply the inputs at
+`/workspace/lega-private/servers/l4d2/base/`.
 
 The assembler applies the selected platform's MetaMod and SourceMod packages, then `base/common/` from both
 checkouts, then `base/<platform>/` from both checkouts. Two inputs in the same layer cannot supply the same
