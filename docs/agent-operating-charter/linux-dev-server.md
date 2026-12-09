@@ -59,7 +59,7 @@ destination instead of creating a link inside the directory it points to.
 [GNU Coreutils `ln` reference](https://www.gnu.org/software/coreutils/manual/coreutils.pdf#page=141).
 
 Compose reads `LEGA_SERVER_NAME` for the name shown in the game browser and `LEGA_PUBLISHED_PORT` for the
-host port published for both gameplay (UDP) and RCON (TCP). The defaults are `Lega Linux DEV` and `27019`.
+host port published for both gameplay (UDP) and RCON (TCP). The defaults are `Lega Dev Loc Lin` and `27019`.
 The port inside the container stays `27019`. To override the defaults, set the variables in PowerShell before
 running the launcher from the repository root.
 

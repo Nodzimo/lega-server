@@ -10,7 +10,7 @@ services:
     container_name: lega-linux-dev
     init: true
     environment:
-      LEGA_SERVER_NAME: "${LEGA_SERVER_NAME:-Lega Linux DEV}"
+      LEGA_SERVER_NAME: "${LEGA_SERVER_NAME:-Lega Dev Loc Lin}"
     ports:
       - "${LEGA_PUBLISHED_PORT:-27019}:27019/udp"
       - "${LEGA_PUBLISHED_PORT:-27019}:27019/tcp"
