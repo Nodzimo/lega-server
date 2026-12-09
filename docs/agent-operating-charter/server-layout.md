@@ -26,15 +26,22 @@ Use the same selection rule for each game and identify the loaded package with `
 
 [SourceMod packages](sourcemod-packages.md) defines the runtime files selected for L4D2 on Windows and Linux.
 
-The layout reserves `profiles/`, `instances/`, and `source/plugins/` for their respective inputs. The current assembler
-reads `packages/` and `base/`.
+## Profile And Instance Layout
+
+The layer order for a profile-based build is `base`, the selected profile, then the instance. Within each layer,
+apply `common` before the platform target. Public and private inputs follow the same layout. For an intentional
+replacement in a profile or instance, identify the destination and the selected provider explicitly.
+
+Compile maintained plugins from `source/plugins/` before
+including their runtime files in the build. Keep launch settings, writable data, and logs specific to each instance.
 
 ## Apply Packages And Configuration
 
-Apply the repository files to a stopped server after installation and [content trimming](server-content-trimming.md). On
-Windows, run
-[`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd). The
-[Linux development launcher](linux-dev-server.md) runs the same assembler with the `linux` target inside Docker.
+The current assembler reads `packages/` and `base/`. Apply those files to a stopped server after installation and
+[content trimming](server-content-trimming.md). On Windows, run
+[`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd). On Linux, run
+`python3 scripts/assemble-server.py linux`
+from the repository root or use the [Linux development launcher](linux-dev-server.md) to run it inside Docker.
 The assembler uses `local/servers/<platform>/` and reads the private inputs from the sibling `lega-private` checkout.
 
 The assembler applies the selected platform's MetaMod and SourceMod packages, then `base/common/` from both
@@ -47,4 +54,4 @@ Each run copies new and changed files and leaves matching files in place. It rem
 directories receive individual files. Install from a clean game base when retiring an override of a stock game file.
 
 Keep downloaded archives in `local/downloads/`, unpacked tools in `local/tools/`, and local installations in
-`local/servers/`. Use the source tree to build plugins and the layers to copy deployment files.
+`local/servers/`.

@@ -1,0 +1,37 @@
+name: lega-linux-dev
+
+services:
+  server:
+    image: lega-linux-dev
+    build: ./docker/linux-dev
+    platform: linux/amd64
+    container_name: lega-linux-dev
+    init: true
+    ports:
+      - "27019:27019/udp"
+      - "27019:27019/tcp"
+    volumes:
+      - game:/workspace/lega-server/local/servers/linux
+      - type: bind
+        source: ./scripts
+        target: /workspace/lega-server/scripts
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./servers
+        target: /workspace/lega-server/servers
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../lega-private/servers
+        target: /workspace/lega-private/servers
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  game:
+    name: lega-linux-dev
+    external: true

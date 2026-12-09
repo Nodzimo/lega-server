@@ -27,9 +27,11 @@ the game volume, so future installs or updates may prompt again. Ordinary server
 ## Start And Apply Changes
 
 Run [`scripts/start-linux-dev.cmd`](../../scripts/start-linux-dev.cmd) after installing the game or changing the
-repository inputs. It builds the image with Docker's build cache and replaces the `lega-linux-dev` container. The
-named volume `lega-linux-dev` keeps the installed game and its writable data across container replacements.
-[Docker volumes](https://docs.docker.com/engine/storage/volumes/).
+repository inputs. The launcher runs [Docker Compose](../../compose.yaml), which builds the image with Docker's
+build cache and recreates the container so the entrypoint applies the current repository files. Compose uses the
+existing external volume `lega-linux-dev` created by the installer. The volume keeps the installed game and its
+writable data across container replacements.
+[Docker Compose volumes](https://docs.docker.com/reference/compose-file/volumes/#external).
 
 The [container entrypoint](../../docker/linux-dev/start.sh) checks for `srcds_linux`, trims the game base when
 `.lega-prepared` is absent, and applies the Linux packages and both repositories' configuration at every start.
