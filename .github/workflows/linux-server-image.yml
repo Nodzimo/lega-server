@@ -1,0 +1,53 @@
+name: Linux server image
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      IMAGE_NAME: ghcr.io/nodzimo/lega-server
+      IMAGE_TAG: sha-${{ github.sha }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build Linux server image
+        run: |
+          docker build --platform linux/amd64 --file docker/linux-dev/Dockerfile \
+            --tag "$IMAGE_NAME:$IMAGE_TAG" .
+
+      - name: Check image contents
+        run: |
+          docker run --rm --entrypoint /bin/sh "$IMAGE_NAME:$IMAGE_TAG" -o errexit -c '
+            root=/workspace/lega-server
+            python3 "$root/scripts/assemble-server.py" --help
+            python3 "$root/scripts/trim-server.py" --help
+            test -r "$HOME/.steam/sdk32/steamclient.so"
+            test -r "$root/servers/l4d2/base/common/left4dead2/cfg/server.cfg"
+            test -r "$root/servers/l4d2/packages/metamod/linux/left4dead2/addons/metamod/bin/metamod.2.l4d2.so"
+            test -r "$root/servers/l4d2/packages/sourcemod/linux/left4dead2/addons/sourcemod/bin/sourcemod.2.l4d2.so"
+            test ! -e /workspace/lega-private
+            test ! -e "$root/local/servers/linux/srcds_linux"
+          '
+
+      - name: Publish image
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          image="$IMAGE_NAME:$IMAGE_TAG"
+          docker push "$image"
+          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$image")
+          printf 'Image for deployment\n\n`%s@%s`\n' "$IMAGE_NAME" "$digest" >> "$GITHUB_STEP_SUMMARY"

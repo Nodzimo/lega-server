@@ -26,7 +26,7 @@ MANAGED_DIRECTORIES = (
 def collect_files(*roots: Path) -> dict[Path, Path]:
     files = {}
     for root in roots:
-        for source in root.3rglob("*"):
+        for source in root.rglob("*"):
             if not source.is_file():
                 continue
             relative = source.relative_to(root)
