@@ -7,9 +7,11 @@ services:
     platform: linux/amd64
     container_name: lega-linux-dev
     init: true
+    environment:
+      LEGA_SERVER_NAME: "${LEGA_SERVER_NAME:-Lega Linux DEV}"
     ports:
-      - "27019:27019/udp"
-      - "27019:27019/tcp"
+      - "${LEGA_PUBLISHED_PORT:-27019}:27019/udp"
+      - "${LEGA_PUBLISHED_PORT:-27019}:27019/tcp"
     volumes:
       - game:/workspace/lega-server/local/servers/linux
       - type: bind

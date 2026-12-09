@@ -18,4 +18,4 @@ python3 "$repository/scripts/assemble-server.py" linux
 
 cd "$server"
 exec ./srcds_run -norestart -console -condebug -game left4dead2 -port 27019 \
-    +hostname '"Lega Linux DEV"' +map c1m2_streets
+    +hostname "\"$LEGA_SERVER_NAME\"" +map c1m2_streets

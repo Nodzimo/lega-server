@@ -55,17 +55,28 @@ destination instead of creating a link inside the directory it points to.
 [Source server Steam library setup](https://docs.ttt2.neoxult.de/server-owners/manual-install/#steamclientso-fix),
 [GNU Coreutils `ln` reference](https://www.gnu.org/software/coreutils/manual/coreutils.pdf#page=141).
 
-The entrypoint sets the game browser name with `+hostname '"Lega Linux DEV"'`. `srcds_run` builds a command string
-and expands it without shell quotes, which splits a plain multiword name. The outer single quotes preserve the
-literal double quotes that SRCDS needs to parse the full
-value. [Shell field splitting](https://man7.org/linux/man-pages/man1/dash.1.html).
+Compose reads `LEGA_SERVER_NAME` for the name shown in the game browser and `LEGA_PUBLISHED_PORT` for the
+host port published for both gameplay (UDP) and RCON (TCP). The defaults are `Lega Linux DEV` and `27019`.
+The port inside the container stays `27019`. To override the defaults, set the variables in PowerShell before
+running the launcher from the repository root.
+
+```powershell
+$env:LEGA_SERVER_NAME = 'Lega Linux Test'
+$env:LEGA_PUBLISHED_PORT = '27018'
+.\scripts\start-linux-dev.cmd
+```
+
+The entrypoint passes the name to `+hostname` with literal double quotes. `srcds_run` expands its command
+string without shell quotes, so SRCDS needs those literal double quotes to parse a multiword name.
+[Compose interpolation](https://docs.docker.com/reference/compose-file/interpolation/),
+[shell field splitting](https://man7.org/linux/man-pages/man1/dash.1.html).
 
 ## Connect And Watch The Console
 
-The launcher publishes `27019/UDP` for gameplay and `27019/TCP` for RCON. With no host address in the port mapping,
-Docker Desktop listens on all host interfaces. From the same Windows machine, use `connect 127.0.0.1:27019` in the
-game console. `127.0.0.1` is the Windows host's loopback address, and Docker forwards that connection to the server
-in the container. Run `rcon status` after authenticating to confirm the server name and current map.
+With no host address in the port mapping, Docker Desktop listens on all host interfaces. From the same Windows
+machine, use `connect 127.0.0.1:27019` in the game console or substitute the configured host port. `127.0.0.1` is
+the Windows host's loopback address. Docker forwards the connection to the server in the container.
+Run `rcon status` after authenticating to confirm the server name and current map.
 [Docker Desktop port publishing](https://docs.docker.com/desktop/features/networking/#how-exposed-ports-work),
 [Server commands](server-commands.md).
 
