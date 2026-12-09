@@ -1,5 +1,5 @@
 #!/bin/sh
-set -eu
+set -o errexit -o nounset
 
 repository=/workspace/lega-server
 server="$repository/local/servers/linux"

@@ -3,7 +3,7 @@ setlocal
 for %%I in ("%~dp0..") do set "repository=%%~fI"
 for %%I in ("%repository%\..\lega-private") do set "private=%%~fI"
 
-docker build --platform linux/amd64 -t lega-linux-dev "%repository%\docker\linux-dev"
+docker build --platform linux/amd64 --tag lega-linux-dev "%repository%\docker\linux-dev"
 if errorlevel 1 goto failed
 
 docker container inspect lega-linux-dev >nul 2>nul
@@ -15,7 +15,7 @@ if not errorlevel 1 (
 )
 
 docker run --init --name lega-linux-dev ^
-    -p 27019:27019/udp -p 27019:27019/tcp ^
+    --publish 27019:27019/udp --publish 27019:27019/tcp ^
     --mount "type=volume,source=lega-linux-dev,target=/workspace/lega-server/local/servers/linux" ^
     --mount "type=bind,source=%repository%\scripts,target=/workspace/lega-server/scripts,readonly" ^
     --mount "type=bind,source=%repository%\servers,target=/workspace/lega-server/servers,readonly" ^
