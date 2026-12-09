@@ -26,25 +26,20 @@ Use the same selection rule for each game and identify the loaded package with `
 
 [SourceMod packages](sourcemod-packages.md) defines the runtime files selected for L4D2 on Windows and Linux.
 
-## Assembly Order
-
-1. Prepare the game installation for the target platform and apply [content trimming](server-content-trimming.md).
-2. Install the profile's pinned dependencies for that platform. Compile maintained plugins from their source inputs.
-3. Apply `base`, the selected profile, and the instance in that order. Within each layer apply `common` first and
-   the target platform second. Additional input trees use the same layout and order. Multiple providers for the same
-   destination require an explicit replacement that identifies the destination and the selected provider.
-4. Apply launch-time settings to the selected instance. Each instance owns its writable data and logs.
+The layout reserves `profiles/`, `instances/`, and `source/plugins/` for their respective inputs. The current assembler
+reads `packages/` and `base/`.
 
 ## Apply Packages And Configuration
 
-Apply the repository files to a stopped server after installation and trimming. On Windows, run
-[`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd). For a Linux installation, run
-`python3 scripts/assemble-server.py linux` from the repository root. The assembler uses
-`local/servers/<platform>/` and reads the private inputs from the sibling `lega-private` checkout.
+Apply the repository files to a stopped server after installation and [content trimming](server-content-trimming.md). On
+Windows, run
+[`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd). The
+[Linux development launcher](linux-dev-server.md) runs the same assembler with the `linux` target inside Docker.
+The assembler uses `local/servers/<platform>/` and reads the private inputs from the sibling `lega-private` checkout.
 
-The assembler applies the platform packages, then the common and platform base files from both repositories.
-Two inputs in the same layer cannot supply the same destination. A later layer can replace a file from an earlier
-layer.
+The assembler applies the selected platform's MetaMod and SourceMod packages, then `base/common/` from both
+checkouts, then `base/<platform>/` from both checkouts. Two inputs in the same layer cannot supply the same
+destination. A later layer can replace a file from an earlier layer.
 
 Each run copies new and changed files and leaves matching files in place. It removes obsolete files from MetaMod's
 `bin/` and SourceMod's `bin/`, `extensions/`, `gamedata/`, `plugins/`, `translations/`, and

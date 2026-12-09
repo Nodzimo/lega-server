@@ -18,9 +18,9 @@ lengths in MiB.
 | Package                        | Upstream size | Package size | Upstream files | Package files |
 |--------------------------------|--------------:|-------------:|---------------:|--------------:|
 | MetaMod 1.12.0.1231, Windows   |         10.87 |         0.48 |             36 |             4 |
-| SourceMod 1.12.0.7264, Windows |        144.88 |        59.17 |          1,114 |            96 |
+| SourceMod 1.12.0.7264, Windows |        144.88 |        59.17 |          1,114 |            95 |
 | MetaMod 1.12.0.1231, Linux     |         11.32 |         0.56 |             30 |             5 |
-| SourceMod 1.12.0.7264, Linux   |        168.47 |        63.39 |          1,093 |            96 |
+| SourceMod 1.12.0.7264, Linux   |        168.47 |        63.39 |          1,093 |            95 |
 
 The package selection removes about 90% of the files copied when assembling either platform.
 

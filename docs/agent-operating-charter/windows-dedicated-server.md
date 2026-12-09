@@ -5,6 +5,11 @@ set `force_install_dir` before signing in. Use `validate` for deliberate integri
 replace modified files shipped by
 Steam. [SteamCMD command reference](https://developer.valvesoftware.com/wiki/SteamCMD#Running_SteamCMD), [Steam Support installation FAQ](https://help.steampowered.com/en/faqs/view/5E9C-65C2-C968-98DC), [Steam application metadata](https://steamdb.info/app/222860/).
 
+[`scripts/install-server.cmd`](../../scripts/install-server.cmd) uses anonymous login and explicitly selects the
+Windows depot with `+@sSteamCmdForcePlatformType windows`. The explicit platform avoids the `Missing configuration`
+error seen with automatic selection. Use the [Linux installation procedure](linux-dev-server.md#install-or-update)
+for the Linux depot.
+
 SRCDS uses `27015/UDP` for gameplay by
 default. [Steam Support port reference](https://help.steampowered.com/en/faqs/view/2EA8-4D75-DA21-31EB).
 
