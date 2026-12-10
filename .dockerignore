@@ -4,5 +4,4 @@
 !scripts/trim-server.py
 !servers/l4d2/base/common/**
 !servers/l4d2/base/linux/**
-!servers/l4d2/packages/metamod/linux/**
-!servers/l4d2/packages/sourcemod/linux/**
+!servers/l4d2/packages/*/linux/**

@@ -9,9 +9,10 @@ if [ ! -x "$server/srcds_linux" ]; then
     exit 1
 fi
 
-if [ ! -f "$server/.lega-prepared" ]; then
+if [ ! -s "$server/.lega-prepared" ]; then
     python3 "$repository/scripts/trim-server.py" "$server"
-    touch "$server/.lega-prepared"
+    rm --force -- "$server/bin/libstdc++.so.6" "$server/bin/libgcc_s.so.1"
+    printf 'prepared\n' > "$server/.lega-prepared"
 fi
 
 python3 "$repository/scripts/assemble-server.py" linux

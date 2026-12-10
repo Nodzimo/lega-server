@@ -10,6 +10,8 @@
       <w>gamedata</w>
       <w>gameinfo</w>
       <w>jointeam</w>
+      <w>libgcc</w>
+      <w>libstdc</w>
       <w>metamod</w>
       <w>motd</w>
       <w>nodzimo</w>

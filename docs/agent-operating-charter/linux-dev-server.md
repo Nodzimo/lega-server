@@ -33,9 +33,12 @@ existing external volume `lega-linux-dev` created by the installer. The volume k
 writable data across container replacements.
 [Docker Compose volumes](https://docs.docker.com/reference/compose-file/volumes/#external).
 
-The [container entrypoint](../../docker/linux-dev/start.sh) checks for `srcds_linux`, trims the game base when
-`.lega-prepared` is absent, and applies the Linux packages and both repositories' configuration at every start.
-The installer clears the marker on entry so the next start trims an updated or validated installation again.
+The [container entrypoint](../../docker/linux-dev/start.sh) checks for `srcds_linux` and prepares the game when
+`.lega-prepared` is absent or empty. Preparation trims the game base and removes the bundled `bin/libstdc++.so.6`
+and `bin/libgcc_s.so.1` so the server and its extensions use the system x86 libraries. Existing volumes with an empty
+marker run this step once. The installer clears the marker on entry so preparation runs again after an update or
+validation.
+The entrypoint applies the Linux packages and both repositories' configuration at every start.
 The image includes the assembly and trimming scripts, Linux packages, and public base files. The launcher mounts
 the private server input tree read-only. The game installation lives in the external volume.
 [Assembly order and file ownership](server-layout.md#apply-packages-and-configuration).
