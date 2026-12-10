@@ -7,7 +7,7 @@ config, list changes in the order they appear in the file, and remove entries wh
 
 Read defaults from generated SourceMod comments or verified inline annotations such as `// def 0`.
 
-## [packages/autoreload/common / sm_autoreload.cfg](../../servers/l4d2/packages/autoreload/common/left4dead2/cfg/sourcemod/sm_autoreload.cfg)
+## [profiles/dev/common / sm_autoreload.cfg](../../servers/l4d2/profiles/dev/common/left4dead2/cfg/sourcemod/sm_autoreload.cfg)
 
 | Setting                   | Default | Value |
 |---------------------------|---------|-------|

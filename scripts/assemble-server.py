@@ -1,6 +1,7 @@
 from argparse import ArgumentParser
 from filecmp import cmp
 from pathlib import Path
+from re import fullmatch
 from shutil import copy2
 from sys import stdout
 
@@ -51,6 +52,64 @@ def base_directories(game: Path, platform: str) -> tuple[Path, Path]:
     return (base / "common").resolve(strict=True), base / platform
 
 
+def collect_base_files(platform: str) -> dict[Path, Path]:
+    public_common, public_platform = base_directories(REPOSITORY / GAME, platform)
+    private_common, private_platform = base_directories(PRIVATE_REPOSITORY / GAME, platform)
+    files = collect_files(public_common, private_common)
+    files.update(collect_files(public_platform, private_platform))
+    return files
+
+
+def collect_profile_files(platform: str, profile: str) -> dict[Path, Path]:
+    root = (REPOSITORY / GAME / "profiles" / profile).resolve(strict=True)
+    target = root / platform
+    if not target.is_dir() and any((root / name).is_dir() for name in ("windows", "linux")):
+        raise FileNotFoundError(f"Profile {profile} has no {platform} files")
+
+    files = collect_files(root / "common")
+    files.update(collect_files(target, require_files=target.is_dir()))
+    if not files:
+        raise ValueError(f"Profile {profile} has no inputs for {platform}")
+    return files
+
+
+def list_instance_plans(platform: str, layout: Path) -> None:
+    from tomllib import load
+
+    with layout.open("rb") as stream:
+        config = load(stream)
+    instances = config.get("instances")
+    if set(config) != {"instances"} or not isinstance(instances, dict) or not instances:
+        raise ValueError(f"{layout}: expected a nonempty [instances] table")
+    if not all(fullmatch(r"[1-9][0-9]*", number) for number in instances):
+        raise ValueError(f"{layout}: instance numbers must be positive integers")
+
+    base = collect_package_files(platform)
+    base.update(collect_base_files(platform))
+    plans = []
+    for number in sorted(instances, key=int):
+        profiles = instances[number]
+        if not isinstance(profiles, list) or not all(
+            isinstance(name, str) and fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) for name in profiles
+        ):
+            raise ValueError(f"Instance {number}: expected a list of profile names")
+
+        files = base.copy()
+        for profile in sorted(set(profiles)):
+            for path, source in collect_profile_files(platform, profile).items():
+                if path in files:
+                    raise ValueError(f"Instance {number}: {path} is supplied by both {files[path]} and {source}")
+                files[path] = source
+        plans.extend(
+            f"{number}\t{path.as_posix()}\t{source.relative_to(REPOSITORY.parent).as_posix()}"
+            for path, source in sorted(files.items(), key=lambda item: item[0].as_posix())
+        )
+
+    stdout.reconfigure(encoding="utf-8", newline="\n")
+    for line in plans:
+        print(line)
+
+
 def list_public_inputs(platform: str) -> None:
     inputs = list(collect_package_files(platform).values())
     for directory in base_directories(REPOSITORY / GAME, platform):
@@ -66,12 +125,8 @@ def assemble(platform: str) -> None:
     if not (server / "left4dead2/gameinfo.txt").is_file():
         raise FileNotFoundError(f"Install the {platform} server first: {server}")
 
-    public_common, public_platform = base_directories(REPOSITORY / GAME, platform)
-    private_common, private_platform = base_directories(PRIVATE_REPOSITORY / GAME, platform)
-
     files = collect_package_files(platform)
-    files.update(collect_files(public_common, private_common))
-    files.update(collect_files(public_platform, private_platform))
+    files.update(collect_base_files(platform))
 
     obsolete = []
     for relative in MANAGED_FILES:
@@ -107,9 +162,13 @@ def assemble(platform: str) -> None:
 if __name__ == "__main__":
     parser = ArgumentParser(description="Apply Lega packages and configuration to a stopped L4D2 server.")
     parser.add_argument("platform", choices=("windows", "linux"))
-    parser.add_argument("--list-public-inputs", action="store_true", help="List public inputs without installing files.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--list-public-inputs", action="store_true", help="List public inputs without installing files.")
+    mode.add_argument("--plan", type=Path, metavar="LAYOUT", help="List instance inputs from a TOML layout without copying.")
     args = parser.parse_args()
-    if args.list_public_inputs:
+    if args.plan:
+        list_instance_plans(args.platform, args.plan)
+    elif args.list_public_inputs:
         list_public_inputs(args.platform)
     else:
         assemble(args.platform)
