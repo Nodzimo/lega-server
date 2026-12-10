@@ -26,6 +26,8 @@ Record the installed build, upstream source and dependency requirements in the a
 
 Add a plugin or Workshop add-on inventory when the first independently versioned item of that kind is adopted.
 
+Review recorded configuration changes in [Plugin config overrides](plugin-config-overrides.md).
+
 ## Profile And Instance Layout
 
 The current assembler reads `packages/` and `base/`. The planned order for a profile-based build is `base`, the
