@@ -4,7 +4,7 @@
 
 | Path                           | Contents                                                                                                         |
 |--------------------------------|------------------------------------------------------------------------------------------------------------------|
-| `packages/<package>/<target>/` | Runtime files for a dependency selected by a profile.                                                            |
+| `packages/<package>/<target>/` | Runtime files for a dependency selected by the assembler.                                                        |
 | `base/<target>/`               | Files shared by every Lega L4D2 build.                                                                           |
 | `profiles/<profile>/<target>/` | Files for a selected package and configuration set.                                                              |
 | `instances/<id>/<target>/`     | Files specific to one server process. Use a stable instance ID independent of its hostname, port, and game mode. |
@@ -19,25 +19,26 @@ Each file under a target is addressed relative to the installed server root. For
 Pin the upstream release and select runtime files for the game, operating system, and dedicated server architecture.
 Place the selected files under the platform directory, preserving their paths relative to the installed server root.
 
-The [L4D2 MetaMod package](../../servers/l4d2/packages/metamod/) targets x86 on Windows and Linux. The package
-includes the game-specific MetaMod module and the platform loader referenced by `addons/metamod.vdf`.
-Use the same selection rule for each game and identify the loaded package with `meta version`.
-[MetaMod installation guide](https://wiki.alliedmods.net/Installing_Metamod:Source).
+Record the installed build, upstream source and dependency requirements in the appropriate inventory.
 
-[SourceMod packages](sourcemod-packages.md) defines the runtime files selected for L4D2 on Windows and Linux.
+- [Server mods](server-mods.md) covers MetaMod:Source and SourceMod.
+- [Server extensions](server-extensions.md) covers separately versioned SourceMod extensions.
+
+Add a plugin or Workshop add-on inventory when the first independently versioned item of that kind is adopted.
 
 ## Profile And Instance Layout
 
-The layer order for a profile-based build is `base`, the selected profile, then the instance. Within each layer,
-apply `common` before the platform target. Public and private inputs follow the same layout. For an intentional
-replacement in a profile or instance, identify the destination and the selected provider explicitly.
+The current assembler reads `packages/` and `base/`. The planned order for a profile-based build is `base`, the
+selected profile, then the instance. Within each layer, apply `common` before the platform target. Public and
+private inputs follow the same layout. For an intentional replacement in a profile or instance, identify the
+destination and the selected provider explicitly.
 
 Compile maintained plugins from `source/plugins/` before
 including their runtime files in the build. Keep launch settings, writable data, and logs specific to each instance.
 
 ## Apply Packages And Configuration
 
-The current assembler reads `packages/` and `base/`. Apply those files to a stopped server after installation and
+Apply packages and base inputs to a stopped server after installation and
 [content trimming](server-content-trimming.md). On Windows, run
 [`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd). On Linux, run
 `python3 scripts/assemble-server.py linux`
@@ -46,9 +47,15 @@ The assembler writes to `local/servers/<platform>/` under `lega-server` and read
 sibling directory named `lega-private`. Locally, use sibling checkouts. In Docker, supply the inputs at
 `/workspace/lega-private/servers/l4d2/base/`.
 
-The assembler applies the selected platform's MetaMod and SourceMod packages, then `base/common/` from both
-checkouts, then `base/<platform>/` from both checkouts. Two inputs in the same layer cannot supply the same
-destination. A later layer can replace a file from an earlier layer.
+The assembler selects the required packages for the platform, applies `base/common/` from both checkouts, then
+applies `base/<platform>/` from both checkouts. Two inputs in the same layer cannot supply the same destination.
+A later layer can replace a file from an earlier layer.
+
+Package selection and destinations belong to the assembler. Docker admits Linux package and base trees through
+[`.dockerignore`](../../.dockerignore). The [image check](../../.github/workflows/linux-server-image.yml) compares
+`assemble-server.py linux --list-public-inputs` in the checkout and in the built image. This compares the paths
+of all selected public package and base files and fails if a file is missing from the image. Add files to their
+layer without adding file names to Docker rules or CI.
 
 Each run copies new and changed files and leaves matching files in place. It removes obsolete files from MetaMod's
 `bin/` and SourceMod's `bin/`, `extensions/`, `gamedata/`, `plugins/`, `translations/`, and

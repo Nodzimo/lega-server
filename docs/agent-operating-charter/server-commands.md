@@ -58,7 +58,7 @@ in this reference for selecting a specific bot mid-round under those solo condit
 ## SourceMod Commands
 
 This reference covers the commands registered by the stock plugins selected in the
-[Lega SourceMod package](sourcemod-packages.md), build 1.12.0.7264. Windows and Linux ship the same plugin filenames.
+[Lega SourceMod package](sourcemod-packages.md). Windows and Linux ship the same stock plugin filenames.
 The command list comes from the matching upstream plugin sources. The live server determines which plugins loaded,
 which admin overrides apply, and whether a command's effect is supported in the current game or mode.
 
