@@ -5,8 +5,8 @@ This inventory tracks separately versioned SourceMod extensions. Extensions ship
 
 ## Accelerator
 
-[Accelerator](accelerator.md) uses `2.6.0-git167-64931dd`, an official LimeTech snapshot for Windows and Linux x86.
-It requires the pinned SourceMod build and its bundled `webternet` extension.
+[Accelerator](accelerator.md) captures crash dumps and uploads them to Throttle. Lega pins
+`2.6.0-git167-64931dd` for Windows and Linux x86.
 
 [Build index](https://builds.limetech.io/?p=accelerator) ·
 [Windows ZIP](https://builds.limetech.io/files/accelerator-2.6.0-git167-64931dd-windows.zip) ·

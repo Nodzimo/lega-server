@@ -8,7 +8,7 @@
 | `base/<target>/`               | Files shared by every Lega L4D2 build.                                                                           |
 | `profiles/<profile>/<target>/` | Files for a selected package and configuration set.                                                              |
 | `instances/<id>/<target>/`     | Files specific to one server process. Use a stable instance ID independent of its hostname, port, and game mode. |
-| `source/plugins/`              | Source code and build inputs for maintained plugins.                                                             |
+| `source/plugins/`              | Source code and build inputs for Lega plugins and maintained forks.                                              |
 
 Each file under a target is addressed relative to the installed server root. For example,
 [`base/common/left4dead2/cfg/server.cfg`](../../servers/l4d2/base/common/left4dead2/cfg/server.cfg) becomes
@@ -16,27 +16,25 @@ Each file under a target is addressed relative to the installed server root. For
 
 ## Third-Party Packages
 
-Pin the upstream release and select runtime files for the game, operating system, and dedicated server architecture.
-Place the selected files under the platform directory, preserving their paths relative to the installed server root.
+Use a stable, recognizable package name in lowercase kebab case. Pin the upstream release in the inventory.
+Select runtime files for the game and server architecture. Put shared files under `common/` and platform-specific
+files under `windows/` or `linux/`, preserving paths relative to the installed server root. When Lega manages a
+plugin configuration, ship the full file in the package or profile that owns it. Compile Lega plugins and maintained
+forks from `source/plugins/` before including their runtime files.
 
-Record the installed build, upstream source and dependency requirements in the appropriate inventory.
+Record the pinned build, upstream links, and package-specific requirements in the appropriate inventory.
 
 - [Server mods](server-mods.md) covers MetaMod:Source and SourceMod.
 - [Server extensions](server-extensions.md) covers separately versioned SourceMod extensions.
-
-Add a plugin or Workshop add-on inventory when the first independently versioned item of that kind is adopted.
+- [Server plugins](server-plugins.md) covers separately versioned SourceMod plugins.
 
 Review recorded configuration changes in [Plugin config overrides](plugin-config-overrides.md).
 
 ## Profile And Instance Layout
 
-The current assembler reads `packages/` and `base/`. The planned order for a profile-based build is `base`, the
-selected profile, then the instance. Within each layer, apply `common` before the platform target. Public and
-private inputs follow the same layout. For an intentional replacement in a profile or instance, identify the
-destination and the selected provider explicitly.
-
-Compile maintained plugins from `source/plugins/` before
-including their runtime files in the build. Keep launch settings, writable data, and logs specific to each instance.
+A server keeps its instance ID across profile changes and launch environments. Platform targets describe file
+compatibility. A package under `common/` can still belong to a profile. Keep launch settings, writable data, and
+logs specific to each instance. For a profile or instance override, identify the file it replaces.
 
 ## Apply Packages And Configuration
 

@@ -32,10 +32,9 @@ together. This affects the Linux loader and the Linux extension build. Windows u
 
 SourceMod PR #2622 hides statically linked symbols so native extensions can resolve against the system runtime.
 The fix first shipped in SourceMod `1.12.0.7263` and is included in [Lega's pinned build](server-mods.md). The
-Accelerator
-maintainer confirms that the L4D2-bundled `libstdc++` still needs to be removed and that `LD_PRELOAD` should be
-unnecessary with this fix. [SourceMod PR #2622](https://github.com/alliedmodders/sourcemod/pull/2622) ·
-[SourceMod build history](https://www.sourcemod.net/downloads.php?branch=stable) · [Maintainer follow-up](https://github.com/asherkin/accelerator/issues/44#issuecomment-7123208522)
+upstream follow-up confirms that the L4D2-bundled `libstdc++` still needs to be removed and that `LD_PRELOAD`
+should be unnecessary with this fix. [SourceMod PR #2622](https://github.com/alliedmodders/sourcemod/pull/2622) ·
+[SourceMod build history](https://www.sourcemod.net/downloads.php?branch=stable) · [Upstream follow-up](https://github.com/asherkin/accelerator/issues/44#issuecomment-7123208522)
 
 The [Linux preparation step](linux-dev-server.md#start-and-apply-changes) removes the two files from the installed
 Steam game volume before SRCDS starts. The image provides the system x86 libraries. Both extension loading and dump
@@ -45,8 +44,8 @@ upload were verified locally with those libraries and the stock `srcds_run` path
   launch path. The current SourceMod build and game-volume preparation make that wrapper unnecessary.
   [Earlier Linux upload troubleshooting](https://github.com/asherkin/accelerator/issues/31)
 - **Use an older Accelerator build.** Older CentOS-compatible binaries could load on the bundled runtime, but could
-  trigger an outdated-client response in Throttle. The maintainer recommends a current compatible build with the
-  runtime corrected. [Upstream discussion](https://github.com/asherkin/accelerator/issues/44)
+  trigger an outdated-client response in Throttle. The upstream recommendation is a current compatible build
+  with the runtime corrected. [Upstream discussion](https://github.com/asherkin/accelerator/issues/44)
 
 ## Verify Capture And Upload
 
