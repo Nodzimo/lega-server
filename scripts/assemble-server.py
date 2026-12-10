@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 from filecmp import cmp
 from pathlib import Path
 from shutil import copy2
+from sys import stdout
 
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -23,9 +24,10 @@ MANAGED_DIRECTORIES = (
 )
 
 
-def collect_files(*roots: Path) -> dict[Path, Path]:
+def collect_files(*roots: Path, require_files: bool = False) -> dict[Path, Path]:
     files = {}
     for root in roots:
+        previous_count = len(files)
         for source in root.rglob("*"):
             if not source.is_file():
                 continue
@@ -33,23 +35,43 @@ def collect_files(*roots: Path) -> dict[Path, Path]:
             if relative in files:
                 raise ValueError(f"{relative} is supplied by both {files[relative]} and {source}")
             files[relative] = source
+        if require_files and len(files) == previous_count:
+            raise ValueError(f"No package files in {root}")
     return files
 
 
+def collect_package_files(platform: str) -> dict[Path, Path]:
+    packages = REPOSITORY / GAME / "packages"
+    roots = [(packages / name / platform).resolve(strict=True) for name in PACKAGES]
+    return collect_files(*roots, require_files=True)
+
+
+def base_directories(game: Path, platform: str) -> tuple[Path, Path]:
+    base = game / "base"
+    return (base / "common").resolve(strict=True), base / platform
+
+
+def list_public_inputs(platform: str) -> None:
+    inputs = list(collect_package_files(platform).values())
+    for directory in base_directories(REPOSITORY / GAME, platform):
+        inputs.extend(collect_files(directory).values())
+
+    stdout.reconfigure(encoding="utf-8", newline="\n")
+    for path in sorted(source.relative_to(REPOSITORY).as_posix() for source in inputs):
+        print(path)
+
+
 def assemble(platform: str) -> None:
-    public = REPOSITORY / GAME
-    private = PRIVATE_REPOSITORY / GAME
     server = (REPOSITORY / "local/servers" / platform).resolve()
     if not (server / "left4dead2/gameinfo.txt").is_file():
         raise FileNotFoundError(f"Install the {platform} server first: {server}")
 
-    packages = [(public / "packages" / name / platform).resolve(strict=True) for name in PACKAGES]
-    public_base = (public / "base/common").resolve(strict=True)
-    private_base = (private / "base/common").resolve(strict=True)
+    public_common, public_platform = base_directories(REPOSITORY / GAME, platform)
+    private_common, private_platform = base_directories(PRIVATE_REPOSITORY / GAME, platform)
 
-    files = collect_files(*packages)
-    files.update(collect_files(public_base, private_base))
-    files.update(collect_files(public / "base" / platform, private / "base" / platform))
+    files = collect_package_files(platform)
+    files.update(collect_files(public_common, private_common))
+    files.update(collect_files(public_platform, private_platform))
 
     obsolete = []
     for relative in MANAGED_FILES:
@@ -85,4 +107,9 @@ def assemble(platform: str) -> None:
 if __name__ == "__main__":
     parser = ArgumentParser(description="Apply Lega packages and configuration to a stopped L4D2 server.")
     parser.add_argument("platform", choices=("windows", "linux"))
-    assemble(parser.parse_args().platform)
+    parser.add_argument("--list-public-inputs", action="store_true", help="List public inputs without installing files.")
+    args = parser.parse_args()
+    if args.list_public_inputs:
+        list_public_inputs(args.platform)
+    else:
+        assemble(args.platform)
