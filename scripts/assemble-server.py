@@ -7,7 +7,7 @@ from shutil import copy2
 REPOSITORY = Path(__file__).resolve().parents[1]
 PRIVATE_REPOSITORY = REPOSITORY.with_name("lega-private")
 GAME = Path("servers/l4d2")
-PACKAGES = ("metamod", "sourcemod")
+PACKAGES = ("metamod", "sourcemod", "accelerator")
 MANAGED_FILES = (
     Path("left4dead2/cfg/rcon.cfg"),
     Path("left4dead2/addons/sourcemod/configs/admins_simple.ini"),
