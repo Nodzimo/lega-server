@@ -64,5 +64,7 @@ removes `left4dead2/cfg/rcon.cfg` and SourceMod's `configs/admins_simple.ini` wh
 Other shared configuration directories receive individual files. Install from a clean game base when retiring an
 override of a stock game file.
 
-Keep downloaded archives in `local/downloads/`, unpacked tools in `local/tools/`, and local installations in
+Keep original server package archives and their extracted contents in `local/upstream/`, grouped by package type.
+Keep each local tool archive beside its extracted
+directory under `local/tools/`. Keep local server installations in
 `local/servers/`.

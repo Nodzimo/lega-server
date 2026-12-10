@@ -12,7 +12,8 @@ for the Linux depot.
 
 ## Install, assemble, and start
 
-1. Place `steamcmd.exe` under `local/tools/steamcmd/` and have Python available as `python` on the PATH.
+1. Keep the SteamCMD archive in `local/tools/steamcmd/` and extract it to `local/tools/steamcmd/steamcmd/`.
+   Have Python available as `python` on the PATH.
    Set up the sibling checkout described in [Server layout and assembly](server-layout.md).
 2. Run [`scripts/install-server.cmd`](../../scripts/install-server.cmd) and wait for SteamCMD to report success.
    It installs or updates `local/servers/windows/`. Stop the server before updating the game files.

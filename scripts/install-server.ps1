@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 $localDirectory = Join-Path (Split-Path -Parent $PSScriptRoot) 'local'
-$steamCmdDirectory = Join-Path $localDirectory 'tools/steamcmd'
+$steamCmdDirectory = Join-Path $localDirectory 'tools/steamcmd/steamcmd'
 $serverDirectory = Join-Path $localDirectory 'servers/windows'
 
 [void](New-Item -ItemType Directory -Path $serverDirectory -Force)
