@@ -36,3 +36,14 @@ published UDP port for this assignment. For a server outside the scan range or a
 
 The existing standalone Windows launcher still uses `27020`, where menu discovery was verified. The Linux Docker
 launcher still publishes `27019` by default. The sequential assignment applies to numbered local instances.
+
+## Public matchmaking
+
+Public Lega servers use the stock lobby setting. Leave `sv_allow_lobby_connect_only` unset so the engine
+keeps its default of `1`. This preserves the standard lobby and Quick Match flow for players joining
+through matchmaking. [L4D2 command inventory](https://convars.l4d2node.org/).
+
+Setting `sv_allow_lobby_connect_only 0` permits direct joins. A match started only by direct connection at
+`0` stays outside Quick Match until a public matchmaking session exists. Players can reach the server
+directly by address in that
+state. [L4D2 matchmaking report](https://github.com/ValveSoftware/Source-1-Games/issues/4164).
