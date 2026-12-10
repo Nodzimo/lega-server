@@ -5,3 +5,5 @@
 !servers/l4d2/base/common/**
 !servers/l4d2/base/linux/**
 !servers/l4d2/packages/*/linux/**
+!servers/l4d2/profiles/*/common/**
+!servers/l4d2/profiles/*/linux/**

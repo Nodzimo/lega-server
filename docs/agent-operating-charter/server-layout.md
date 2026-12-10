@@ -77,8 +77,10 @@ Keep local server installations in `local/servers/`.
 
 Use Python 3.11 or newer for TOML layouts. Pass the target platform and run
 `python scripts/assemble-server.py windows --plan <layout.toml>` to inspect the file plan. Use
-`--prepare <layout.toml>` to materialize the package and configuration files on disk.
-The assembler validates the entire layout before replacing any generated files.
+`--prepare <layout.toml>` to prepare instances from the existing game installation for that platform.
+The assembler validates the layout before replacing any generated files and links shared game assets
+into each instance. On Windows, keep the installation and instance trees on the same NTFS volume.
 
 Each preparation replaces `local/instances/<platform>/lega-<number>/run/` for the numbers in the layout.
-Keep persistent state alongside `run/`. Prepare these directories while their instances are stopped.
+The instance keeps its game logs, downloads, EMS files, and SourceMod data and logs under `state/` alongside
+`run/`. Prepare these directories while their instances are stopped.

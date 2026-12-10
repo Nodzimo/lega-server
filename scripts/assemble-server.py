@@ -1,14 +1,24 @@
 from argparse import ArgumentParser
 from filecmp import cmp
+from os import environ, link, name as os_name
 from pathlib import Path
 from re import fullmatch
 from shutil import copy2, rmtree
+from subprocess import run
 from sys import stdout
 
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 PRIVATE_REPOSITORY = REPOSITORY.with_name("lega-private")
 GAME = Path("servers/l4d2")
+GAME_DIR = Path("left4dead2")
+STATE_DIRECTORIES = (
+    GAME_DIR / "downloads",
+    GAME_DIR / "ems",
+    GAME_DIR / "logs",
+    GAME_DIR / "addons/sourcemod/data",
+    GAME_DIR / "addons/sourcemod/logs",
+)
 PACKAGES = ("metamod", "sourcemod", "accelerator")
 MANAGED_FILES = (
     Path("left4dead2/cfg/rcon.cfg"),
@@ -114,14 +124,73 @@ def list_instance_plans(plans: dict[str, dict[Path, Path]]) -> None:
             print(f"{number}\t{path.as_posix()}\t{source.relative_to(REPOSITORY.parent).as_posix()}")
 
 
+def link_shared(source: Path, destination: Path) -> None:
+    if os_name != "nt":
+        destination.symlink_to(source, target_is_directory=source.is_dir())
+    elif source.is_dir():
+        run(
+            ["pwsh", "-NoProfile", "-Command",
+             "New-Item -ItemType Junction -Path $env:LEGA_LINK -Target $env:LEGA_TARGET -ErrorAction Stop | Out-Null"],
+            env=environ | {"LEGA_LINK": str(destination), "LEGA_TARGET": str(source)},
+            check=True,
+        )
+    else:
+        link(source, destination)
+
+
+def attach_game(installation: Path, output: Path, state: Path) -> None:
+    for source in installation.iterdir():
+        if source.name not in {"left4dead2", "steamapps", ".lega-prepared"}:
+            link_shared(source, output / source.name)
+
+    game = output / GAME_DIR
+    game.mkdir(exist_ok=True)
+    for source in (installation / GAME_DIR).iterdir():
+        if source.name in {"addons", "cfg", "downloads", "ems", "logs", "console.log", "stats.txt"}:
+            continue
+        destination = game / source.name
+        if destination.is_dir() and source.is_dir():
+            for stock_file in collect_files(source):
+                target = destination / stock_file
+                if not target.is_file():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    link_shared(source / stock_file, target)
+        elif not destination.exists():
+            if source.is_dir() or source.suffix == ".vpk":
+                link_shared(source, destination)
+            else:
+                copy2(source, destination)
+
+    config = game / "cfg"
+    config.mkdir(exist_ok=True)
+    for source in (installation / GAME_DIR / "cfg").iterdir():
+        if source.is_file() and source.name not in {"server.cfg", "rcon.cfg", "autoexec.cfg", "banned_user.cfg", "banned_ip.cfg"}:
+            if not (config / source.name).exists():
+                copy2(source, config / source.name)
+
+    for relative in STATE_DIRECTORIES:
+        directory = state / relative
+        directory.mkdir(parents=True, exist_ok=True)
+        (output / relative).parent.mkdir(parents=True, exist_ok=True)
+        link_shared(directory, output / relative)
+
+
 def prepare_instances(platform: str, plans: dict[str, dict[Path, Path]]) -> None:
+    installation = (REPOSITORY / "local/servers" / platform).resolve()
+    executable = "srcds.exe" if platform == "windows" else "srcds_run"
+    if not (installation / executable).is_file() or not (installation / GAME_DIR / "gameinfo.txt").is_file():
+        raise FileNotFoundError(f"Install the {platform} server first: {installation}")
     root = REPOSITORY / "local/instances" / platform
     outputs = {number: root / f"lega-{number}" / "run" for number in plans}
-    for output in outputs.values():
-        if output.resolve() != output:
+    for number, output in outputs.items():
+        state = output.with_name("state")
+        if output.resolve() != output or state.resolve() != state:
             raise ValueError(f"Instance run path redirects elsewhere: {output}")
         if output.exists() and not output.is_dir():
             raise NotADirectoryError(output)
+        for path in plans[number]:
+            if any(path.is_relative_to(directory) for directory in STATE_DIRECTORIES):
+                raise ValueError(f"Instance {number}: cannot assemble into persistent state: {path}")
 
     for number, files in plans.items():
         output = outputs[number]
@@ -132,6 +201,7 @@ def prepare_instances(platform: str, plans: dict[str, dict[Path, Path]]) -> None
             destination = output / path
             destination.parent.mkdir(parents=True, exist_ok=True)
             copy2(source, destination)
+        attach_game(installation, output, output.with_name("state"))
         print(f"Prepared instance {number}: {len(files)} files in {output.relative_to(REPOSITORY)}")
 
 
@@ -190,7 +260,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--list-public-inputs", action="store_true", help="List public inputs without installing files.")
     mode.add_argument("--plan", type=Path, metavar="LAYOUT", help="List instance inputs from a TOML layout without copying.")
-    mode.add_argument("--prepare", type=Path, metavar="LAYOUT", help="Prepare clean mod and config files for each instance.")
+    mode.add_argument("--prepare", type=Path, metavar="LAYOUT", help="Prepare clean instance trees from a shared installation.")
     args = parser.parse_args()
     if args.plan:
         list_instance_plans(instance_plans(args.platform, args.plan))
