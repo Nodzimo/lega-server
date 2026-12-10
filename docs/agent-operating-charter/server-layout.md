@@ -32,9 +32,16 @@ Review recorded configuration changes in [Plugin config overrides](plugin-config
 
 ## Profile And Instance Layout
 
-A server keeps its instance ID across profile changes and launch environments. Platform targets describe file
-compatibility. A package under `common/` can still belong to a profile. Keep launch settings, writable data, and
-logs specific to each instance. For a profile or instance override, identify the file it replaces.
+A server keeps its instance ID across profile changes and launch environments. A build layout assigns a
+list of profile names to each instance number. An empty list selects the common server build.
+
+The files under `profiles/<profile>/<target>/` define the complete contents of that profile. Add files to the
+target directory at their destination-relative paths. Keep profile membership in the directory tree and
+instance assignments in the layout. Within a profile, a platform file can replace the corresponding
+`common/` file. Conflicting destinations across selected profiles stop assembly.
+
+Keep launch settings, writable data, and logs owned by the instance. Keep persistent state outside the
+generated run directory so rebuilding the file set preserves the instance's data.
 
 ## Apply Packages And Configuration
 
@@ -65,3 +72,13 @@ Other shared configuration directories receive individual files. Install from a 
 override of a stock game file.
 
 Keep local server installations in `local/servers/`.
+
+## Prepare Instance Files
+
+Use Python 3.11 or newer for TOML layouts. Pass the target platform and run
+`python scripts/assemble-server.py windows --plan <layout.toml>` to inspect the file plan. Use
+`--prepare <layout.toml>` to materialize the package and configuration files on disk.
+The assembler validates the entire layout before replacing any generated files.
+
+Each preparation replaces `local/instances/<platform>/lega-<number>/run/` for the numbers in the layout.
+Keep persistent state alongside `run/`. Prepare these directories while their instances are stopped.

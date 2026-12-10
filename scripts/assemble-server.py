@@ -2,7 +2,7 @@ from argparse import ArgumentParser
 from filecmp import cmp
 from pathlib import Path
 from re import fullmatch
-from shutil import copy2
+from shutil import copy2, rmtree
 from sys import stdout
 
 
@@ -73,7 +73,7 @@ def collect_profile_files(platform: str, profile: str) -> dict[Path, Path]:
     return files
 
 
-def list_instance_plans(platform: str, layout: Path) -> None:
+def instance_plans(platform: str, layout: Path) -> dict[str, dict[Path, Path]]:
     from tomllib import load
 
     with layout.open("rb") as stream:
@@ -86,7 +86,7 @@ def list_instance_plans(platform: str, layout: Path) -> None:
 
     base = collect_package_files(platform)
     base.update(collect_base_files(platform))
-    plans = []
+    plans = {}
     for number in sorted(instances, key=int):
         profiles = instances[number]
         if not isinstance(profiles, list) or not all(
@@ -100,14 +100,39 @@ def list_instance_plans(platform: str, layout: Path) -> None:
                 if path in files:
                     raise ValueError(f"Instance {number}: {path} is supplied by both {files[path]} and {source}")
                 files[path] = source
-        plans.extend(
-            f"{number}\t{path.as_posix()}\t{source.relative_to(REPOSITORY.parent).as_posix()}"
-            for path, source in sorted(files.items(), key=lambda item: item[0].as_posix())
-        )
+        for path in files:
+            if any(parent in files for parent in path.parents):
+                raise ValueError(f"Instance {number}: a parent directory of {path} is also supplied as a file")
+        plans[number] = files
+    return plans
 
+
+def list_instance_plans(plans: dict[str, dict[Path, Path]]) -> None:
     stdout.reconfigure(encoding="utf-8", newline="\n")
-    for line in plans:
-        print(line)
+    for number, files in plans.items():
+        for path, source in sorted(files.items(), key=lambda item: item[0].as_posix()):
+            print(f"{number}\t{path.as_posix()}\t{source.relative_to(REPOSITORY.parent).as_posix()}")
+
+
+def prepare_instances(platform: str, plans: dict[str, dict[Path, Path]]) -> None:
+    root = REPOSITORY / "local/instances" / platform
+    outputs = {number: root / f"lega-{number}" / "run" for number in plans}
+    for output in outputs.values():
+        if output.resolve() != output:
+            raise ValueError(f"Instance run path redirects elsewhere: {output}")
+        if output.exists() and not output.is_dir():
+            raise NotADirectoryError(output)
+
+    for number, files in plans.items():
+        output = outputs[number]
+        if output.exists():
+            rmtree(output)
+        output.mkdir(parents=True)
+        for path, source in files.items():
+            destination = output / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            copy2(source, destination)
+        print(f"Prepared instance {number}: {len(files)} files in {output.relative_to(REPOSITORY)}")
 
 
 def list_public_inputs(platform: str) -> None:
@@ -165,9 +190,12 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--list-public-inputs", action="store_true", help="List public inputs without installing files.")
     mode.add_argument("--plan", type=Path, metavar="LAYOUT", help="List instance inputs from a TOML layout without copying.")
+    mode.add_argument("--prepare", type=Path, metavar="LAYOUT", help="Prepare clean mod and config files for each instance.")
     args = parser.parse_args()
     if args.plan:
-        list_instance_plans(args.platform, args.plan)
+        list_instance_plans(instance_plans(args.platform, args.plan))
+    elif args.prepare:
+        prepare_instances(args.platform, instance_plans(args.platform, args.prepare))
     elif args.list_public_inputs:
         list_public_inputs(args.platform)
     else:
