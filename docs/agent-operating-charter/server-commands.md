@@ -9,6 +9,52 @@ Run these commands in the dedicated server console.
 
 Use the host process counters when comparing CPU usage or memory.
 
+## Native L4D2 Client Commands
+
+Enter these commands in the connected player's developer console. They use the game's own controls and voting
+system. The active mode and server settings determine which actions or votes are allowed.
+
+| Console command                    | Action                                                                     |
+|------------------------------------|----------------------------------------------------------------------------|
+| `status`                           | List connection and player details, including the session user ID.         |
+| `listissues`                       | List the vote types available on the current server.                       |
+| `callvote Kick <userid>`           | Start a kick vote. Get the target's numeric `userid` from `status`.        |
+| `callvote ChangeDifficulty Normal` | Vote to set the difficulty. Other values are `Easy`, `Hard`, `Impossible`. |
+| `callvote RestartGame`             | Vote to restart the current game.                                          |
+| `callvote ChangeMission <mission>` | Vote to change campaign. Use the vote menu for the campaign picker.        |
+| `callvote ChangeChapter <map>`     | Vote to change chapter. Use the map's internal name.                       |
+| `callvote ReturnToLobby`           | Vote to return the group to the lobby when that option is available.       |
+| `callvote ChangeAllTalk`           | Start an all-talk vote when supported by the current mode and server.      |
+| `vote Yes` or `vote No`            | Cast a vote in the built-in vote. The default binds are F1 and F2.         |
+| `chooseteam`                       | Open the team selection menu in modes that allow team selection.           |
+| `jointeam 2 [survivor]`            | Join the survivor team or request an available survivor by name.           |
+| `go_away_from_keyboard`            | Use the in-game Take a Break action and let AI control the survivor.       |
+
+[L4D2 vote commands](https://steamcommunity.com/app/550/discussions/0/6382186451024721549/) ·
+[Vote types and `listissues`](https://forums.alliedmods.net/showthread.php?page=2&t=162164) ·
+[Example chapter vote](https://forums.alliedmods.net/showthread.php?mode=hybrid&t=170445) ·
+[Default L4D2 key bindings](https://steamcommunity.com/groups/Low_End_Source/discussions/0/152391920351762324/).
+
+### Take Over A Specific Survivor Bot
+
+In multiplayer co-op, enter idle first. After Take a Break takes effect, request an unoccupied bot by name.
+For example, enter these commands separately in the client console while Ellis is controlled by a bot:
+
+```text
+go_away_from_keyboard
+jointeam 2 ellis
+```
+
+Replace `ellis` with the name of a survivor in the current campaign. The documented co-op workflow uses another
+human on the survivor team and an unoccupied bot. In a Lega test with one human and three bots on a local dedicated
+server, **Take a Break** was disabled and the idle sequence did not work. There is no confirmed stock method
+in this reference for selecting a specific bot mid-round under those solo conditions with cheats disabled.
+`sb_takecontrol` has the engine's cheat flag and requires server-side `sv_cheats 1`.
+
+[Co-op character-switch procedure](https://steamcommunity.com/sharedfiles/filedetails/?id=2681204023) ·
+[Dedicated-server discussion](https://steamcommunity.com/app/550/discussions/0/1693785669851881800/) ·
+[L4D2 command flags](https://convars.l4d2node.org/#sb_takecontrol).
+
 ## SourceMod Commands
 
 This reference covers the commands registered by the stock plugins selected in the
