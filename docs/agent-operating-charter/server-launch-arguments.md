@@ -18,9 +18,21 @@ console mode, game selection, and initial map.
 The [L4D2 console logging reference](https://forums.alliedmods.net/archive/index.php/t-307741.html) confirms the
 game-specific log path.
 
-With LAN discovery enabled, the development server appears in the L4D2 menu on UDP port `27020`, within the
-[documented LAN scan range of `27015–27020`](https://gameteam.io/blog/left-4-dead-2-dedicated-server-guide/). For a
-local instance outside this range, use `connect <address>:<port>` in the game console.
-
 SRCDS executes `left4dead2/cfg/server.cfg` as part of map startup. Put the server profile in that file.
 See [server file consistency](server-file-consistency.md) for the setting required by the tested trimmed profile.
+
+## Local development ports and LAN discovery
+
+The L4D2 client scans UDP ports `27015–27020` inclusive by default, as listed in `mm_server_search_lan_ports`.
+In the client, enable **Options → Multiplayer → Automatically Discover LAN Games**. Reachable LAN servers can appear
+under **Steam Group Servers** in the main menu. Leave `sv_steamgroup` unset for this local workflow.
+[L4D2 client configuration](https://steamcommunity.com/groups/Low_End_Source/discussions/0/152391920351762324/) ·
+[L4D2 LAN setup guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2932371608).
+
+Assign numbered local dev instances consecutive host ports. Instance 1 uses `27015`, instance 2 uses `27016`, and
+instance 6 uses `27020`. This gives six distinct ports per host IP within the default LAN scan. For Docker, use the
+published UDP port for this assignment. For a server outside the scan range or absent from the menu, use
+`connect <address>:<port>` in the game console.
+
+The existing standalone Windows launcher still uses `27020`, where menu discovery was verified. The Linux Docker
+launcher still publishes `27019` by default. The sequential assignment applies to numbered local instances.

@@ -76,6 +76,9 @@ string without shell quotes, so SRCDS needs those literal double quotes to parse
 
 ## Connect And Watch The Console
 
+See [local development ports and LAN discovery](server-launch-arguments.md#local-development-ports-and-lan-discovery)
+for in-game menu discovery and port assignments for numbered instances.
+
 With no host address in the port mapping, Docker Desktop listens on all host interfaces. From the same Windows
 machine, use `connect 127.0.0.1:27019` in the game console or substitute the configured host port. `127.0.0.1` is
 the Windows host's loopback address. Docker forwards the connection to the server in the container.
