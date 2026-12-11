@@ -14,9 +14,8 @@ $selection = @()
 if ($Instance -ne 'all') {
     $selection = @('--instance', $Instance)
 }
-$plan = python $assembler windows --plan $layout @selection
+$numbers = @(python $assembler windows --list-instances $layout @selection)
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-$numbers = @($plan | ForEach-Object { ($_ -split "\t", 2)[0] } | Select-Object -Unique)
 
 $running = @(Get-Process -Name srcds -ErrorAction SilentlyContinue)
 foreach ($number in $numbers) {

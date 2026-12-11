@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
-from os import environ, link, name as os_name
+from json import dumps
+from os import link, name as os_name
 from pathlib import Path
 from re import fullmatch
 from shutil import copy2, rmtree
@@ -69,7 +70,7 @@ def collect_profile_files(platform: str, profile: str) -> dict[Path, Path]:
     return files
 
 
-def instance_plans(platform: str, layout: Path) -> dict[str, dict[Path, Path]]:
+def read_layout(layout: Path) -> dict[str, list[str]]:
     from tomllib import load
 
     with layout.open("rb") as stream:
@@ -80,11 +81,14 @@ def instance_plans(platform: str, layout: Path) -> dict[str, dict[Path, Path]]:
     if not all(fullmatch(r"[1-9][0-9]*", number) for number in instances):
         raise ValueError(f"{layout}: instance numbers must be positive integers")
 
+    return dict(sorted(instances.items(), key=lambda item: int(item[0])))
+
+
+def instance_plans(platform: str, instances: dict[str, list[str]]) -> dict[str, dict[Path, Path]]:
     base = collect_package_files(platform)
     base.update(collect_base_files(platform))
     plans = {}
-    for number in sorted(instances, key=int):
-        profiles = instances[number]
+    for number, profiles in instances.items():
         if not isinstance(profiles, list) or not all(
             isinstance(name, str) and fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) for name in profiles
         ):
@@ -110,21 +114,17 @@ def list_instance_plans(plans: dict[str, dict[Path, Path]]) -> None:
             print(f"{number}\t{path.as_posix()}\t{source.relative_to(REPOSITORY.parent).as_posix()}")
 
 
-def link_shared(source: Path, destination: Path) -> None:
-    if os_name != "nt":
-        destination.symlink_to(source, target_is_directory=source.is_dir())
-    elif source.is_dir():
-        run(
-            ["pwsh", "-NoProfile", "-Command",
-             "New-Item -ItemType Junction -Path $env:LEGA_LINK -Target $env:LEGA_TARGET -ErrorAction Stop | Out-Null"],
-            env=environ | {"LEGA_LINK": str(destination), "LEGA_TARGET": str(source)},
-            check=True,
-        )
-    else:
-        link(source, destination)
-
-
 def attach_game(installation: Path, output: Path, state: Path) -> None:
+    junctions = {}
+
+    def link_shared(source: Path, destination: Path) -> None:
+        if os_name != "nt":
+            destination.symlink_to(source, target_is_directory=source.is_dir())
+        elif source.is_dir():
+            junctions[str(destination)] = str(source)
+        else:
+            link(source, destination)
+
     for source in installation.iterdir():
         if source.name not in {"left4dead2", "steamapps", ".lega-prepared"}:
             link_shared(source, output / source.name)
@@ -159,6 +159,16 @@ def attach_game(installation: Path, output: Path, state: Path) -> None:
         directory.mkdir(parents=True, exist_ok=True)
         (output / relative).parent.mkdir(parents=True, exist_ok=True)
         link_shared(directory, output / relative)
+
+    if junctions:
+        run(
+            ["pwsh", "-NoProfile", "-Command",
+             "$links = [Console]::In.ReadToEnd() | ConvertFrom-Json -AsHashtable; "
+             "foreach ($path in $links.Keys) { "
+             "New-Item -ItemType Junction -Path $path -Target $links[$path] -ErrorAction Stop | Out-Null }"],
+            input=dumps(junctions).encode(),
+            check=True,
+        )
 
 
 def prepare_instances(platform: str, plans: dict[str, dict[Path, Path]]) -> None:
@@ -208,6 +218,7 @@ if __name__ == "__main__":
     parser.add_argument("platform", choices=("windows", "linux"))
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--list-public-inputs", action="store_true", help="List public inputs without installing files.")
+    mode.add_argument("--list-instances", type=Path, metavar="LAYOUT", help="List server numbers in the layout.")
     mode.add_argument("--plan", type=Path, metavar="LAYOUT", help="List instance inputs from a TOML layout without copying.")
     mode.add_argument("--prepare", type=Path, metavar="LAYOUT", help="Prepare clean instance trees from a shared installation.")
     parser.add_argument("--instance", help="Limit the plan or preparation to one instance number.")
@@ -217,12 +228,16 @@ if __name__ == "__main__":
             parser.error("--instance requires a layout")
         list_public_inputs(args.platform)
     else:
-        plans = instance_plans(args.platform, args.plan or args.prepare)
-        if args.instance:
-            if args.instance not in plans:
-                parser.error(f"instance {args.instance} is not in the layout")
-            plans = {args.instance: plans[args.instance]}
-        if args.plan:
-            list_instance_plans(plans)
+        instances = read_layout(args.list_instances or args.plan or args.prepare)
+        if args.instance and args.instance not in instances:
+            parser.error(f"instance {args.instance} is not in the layout")
+        if args.list_instances:
+            print(args.instance or "\n".join(instances))
         else:
-            prepare_instances(args.platform, plans)
+            plans = instance_plans(args.platform, instances)
+            if args.instance:
+                plans = {args.instance: plans[args.instance]}
+            if args.plan:
+                list_instance_plans(plans)
+            else:
+                prepare_instances(args.platform, plans)

@@ -26,6 +26,7 @@ the game volume, so future installs or updates may prompt again. Ordinary server
 
 ## Start And Apply Changes
 
+The interactive menu reads [the layout](../../servers/l4d2/layout.toml) with Python 3.11 or newer on Windows.
 Double-click [`scripts/start-linux-dev.cmd`](../../scripts/start-linux-dev.cmd) and enter a server number.
 Press Enter for `Lega 1`, `A` for all servers or `Q` to quit. To skip the menu, run
 `scripts/start-linux-dev.cmd 3` or `scripts/start-linux-dev.cmd all`.
