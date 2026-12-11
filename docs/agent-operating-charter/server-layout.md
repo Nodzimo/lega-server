@@ -32,7 +32,8 @@ Review recorded configuration changes in [Plugin config overrides](plugin-config
 
 ## Profile And Instance Layout
 
-A server keeps its instance ID across profile changes and launch environments. A build layout assigns a
+A server keeps its instance ID across profile changes and launch environments.
+The [layout](../../servers/l4d2/layout.toml) assigns a
 list of profile names to each instance number. An empty list selects the common server build.
 
 The files under `profiles/<profile>/<target>/` define the complete contents of that profile. Add files to the
@@ -45,37 +46,25 @@ generated run directory so rebuilding the file set preserves the instance's data
 
 ## Apply Packages And Configuration
 
-Apply packages and base inputs to a stopped server after installation and
-[content trimming](server-content-trimming.md). On Windows, run
-[`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd). On Linux, run
-`python3 scripts/assemble-server.py linux`
-from the repository root or use the [Linux development launcher](linux-dev-server.md) to run it inside Docker.
-The assembler writes to `local/servers/<platform>/` under `lega-server` and reads the private inputs from the
-sibling directory named `lega-private`. Locally, use sibling checkouts. In Docker, supply the inputs at
-`/workspace/lega-private/servers/l4d2/base/`.
-
-The assembler selects the required packages for the platform, applies `base/common/` from both checkouts, then
-applies `base/<platform>/` from both checkouts. Two inputs in the same layer cannot supply the same destination.
-A later layer can replace a file from an earlier layer.
+Install and prepare the shared game before assembling instances. The assembler selects the required
+platform packages, then applies common and platform base inputs from both checkouts. It adds the profiles
+assigned to the instance from the shared layout. Keep the two checkouts side by side for local assembly.
 
 Package selection and destinations belong to the assembler. Docker admits Linux package and base trees through
 [`.dockerignore`](../../.dockerignore). The [image check](../../.github/workflows/linux-server-image.yml) compares
 `assemble-server.py linux --list-public-inputs` in the checkout and in the built image. This compares the paths
-of all selected public package and base files and fails if a file is missing from the image. Add files to their
+of the layout and public package, base, and profile files for Linux and fails if a file is missing from the image. Add
+files to their
 layer without adding file names to Docker rules or CI.
 
-Each run copies new and changed files and leaves matching files in place. It removes obsolete files from MetaMod's
-`bin/` and SourceMod's `bin/`, `extensions/`, `gamedata/`, `plugins/`, `translations/`, and
-`configs/sql-init-scripts/`. Manage the contents of those directories through the repository. The assembler also
-removes `left4dead2/cfg/rcon.cfg` and SourceMod's `configs/admins_simple.ini` when their inputs are removed.
-Other shared configuration directories receive individual files. Install from a clean game base when retiring an
-override of a stock game file.
-
-Keep local server installations in `local/servers/`.
+Keep shared installations in `local/servers/<platform>/`. Use the platform launchers to prepare and start
+the selected instances. See [Windows startup](windows-dedicated-server.md#install-assemble-and-start)
+and [Linux startup](linux-dev-server.md#start-and-apply-changes).
 
 ## Prepare Instance Files
 
-Use Python 3.11 or newer for TOML layouts. Pass the target platform and run
+Use Python 3.11 or newer for TOML layouts. Pass `--instance <number>` to limit either command to one server.
+Pass the target platform and run
 `python scripts/assemble-server.py windows --plan <layout.toml>` to inspect the file plan. Use
 `--prepare <layout.toml>` to prepare instances from the existing game installation for that platform.
 The assembler validates the layout before replacing any generated files and links shared game assets

@@ -18,11 +18,15 @@ for the Linux depot.
 2. Run [`scripts/install-server.cmd`](../../scripts/install-server.cmd) and wait for SteamCMD to report success.
    It installs or updates `local/servers/windows/`. Stop the server before updating the game files.
 3. Run [`scripts/trim-server.cmd`](../../scripts/trim-server.cmd) if you want to remove stock videos and textures.
-   Run [`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd) to apply packages and configuration.
-   After editing repository inputs, run assembly again before restarting. Keep durable configuration in the
-   repository inputs described in [Server layout and assembly](server-layout.md).
-4. Run [`scripts/start-server.cmd`](../../scripts/start-server.cmd). Wait for the map to load and connect to
-   `127.0.0.1:27020` from the same machine. The launcher sets the name to `Lega Dev Loc Win`.
+4. Run [`scripts/start-server.cmd 3`](../../scripts/start-server.cmd) for `Lega 3`, or
+   `scripts/start-server.cmd all` for every number in the layout. With no number, the launcher selects `Lega 1`.
+   Stop the selected instances before starting them again with changed files.
+5. Connect to `127.0.0.1:27017` for `Lega 3`. See
+   the [local port map](server-launch-arguments.md#local-development-ports-and-lan-discovery)
+   for other numbers and shared launch settings.
+
+Use [`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd) to prepare the files without starting SRCDS.
+Pass `--instance 3` to prepare a single stopped server.
 
 SRCDS uses `27015/UDP` for gameplay by
 default. [Steam Support port reference](https://help.steampowered.com/en/faqs/view/2EA8-4D75-DA21-31EB).

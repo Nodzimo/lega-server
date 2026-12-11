@@ -3,6 +3,13 @@
 !/.idea/dictionaries/
 /.idea/dictionaries/*
 !/.idea/dictionaries/project.xml
+!/.idea/inspectionProfiles/
+/.idea/inspectionProfiles/*
+!/.idea/inspectionProfiles/Project_Default.xml
+!/.idea/inspectionProfiles/profiles_settings.xml
+!/.idea/scopes/
+/.idea/scopes/*
+!/.idea/scopes/Local_Docker_Compose.xml
 
 # Local game server files
 /local/

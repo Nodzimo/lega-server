@@ -5,7 +5,7 @@ Run the Linux L4D2 server from Docker Desktop on Windows in Linux container mode
 
 ## Install Or Update
 
-1. Stop `lega-linux-dev` in Docker Desktop if it is running. SteamCMD updates the same installation the server uses.
+1. Stop the running Lega containers in Docker Desktop. SteamCMD updates the game files shared by the instances.
 2. Run [`scripts/install-linux-dev.cmd`](../../scripts/install-linux-dev.cmd). At the `Steam>` prompt, enter
    `login <steam-account>` with an account that owns Left 4 Dead 2. Enter the password and complete Steam Guard when
    prompted. The launcher sets the installation directory before
@@ -26,20 +26,17 @@ the game volume, so future installs or updates may prompt again. Ordinary server
 
 ## Start And Apply Changes
 
-Run [`scripts/start-linux-dev.cmd`](../../scripts/start-linux-dev.cmd) after installing the game or changing the
-repository inputs. The launcher runs [Docker Compose](../../compose.yaml), which builds the image with Docker's
-build cache and recreates the container so the entrypoint applies the current repository files. Compose uses the
-existing external volume `lega-linux-dev` created by the installer. The volume keeps the installed game and its
-writable data across container replacements.
-[Docker Compose volumes](https://docs.docker.com/reference/compose-file/volumes/#external).
+Use [`scripts/start-linux-dev.cmd 3`](../../scripts/start-linux-dev.cmd) to start `Lega 3`.
+Run `scripts/start-linux-dev.cmd all` to start all six. With no number, the launcher selects `Lega 1`.
+The launcher builds the shared image, prepares the game in the existing `lega-linux-dev` volume,
+then starts the selected [Compose services](../../compose.yaml).
+Each running server mounts the game volume read-only and has its own instance volume.
 
-The [container entrypoint](../../docker/linux-dev/start.sh) checks for `srcds_linux` and prepares the game when
-`.lega-prepared` is absent or empty. Preparation trims the game base and applies the
-[Linux C++ runtime cleanup](accelerator.md#linux-c-runtime). The installer clears the marker on entry so preparation
-runs again after an update or validation.
-The entrypoint applies the Linux packages and both repositories' configuration at every start.
-The image includes the assembly and trimming scripts, Linux packages, and public base files. The launcher mounts
-the private server input tree read-only. The game installation lives in the external volume.
+The [container entrypoint](../../docker/linux-dev/start.sh) checks for `srcds_linux`. When
+`.lega-prepared` is absent, the maintenance step trims the game and applies the
+[Linux C++ runtime cleanup](accelerator.md#linux-c-runtime). The installer clears the marker before an
+update or validation. Startup then prepares the selected instance with the current layout, packages,
+profiles, and both repositories' configuration. The private server inputs are mounted read-only.
 [Assembly order and file ownership](server-layout.md#apply-packages-and-configuration).
 
 The [Dockerfile](../../docker/linux-dev/Dockerfile) uses Canonical's Ubuntu 26.04 LTS container image to keep Linux
@@ -60,40 +57,27 @@ destination instead of creating a link inside the directory it points to.
 [Source server Steam library setup](https://docs.ttt2.neoxult.de/server-owners/manual-install/#steamclientso-fix),
 [GNU Coreutils `ln` reference](https://www.gnu.org/software/coreutils/manual/coreutils.pdf#page=141).
 
-Compose reads `LEGA_SERVER_NAME` for the name shown in the game browser and `LEGA_PUBLISHED_PORT` for the
-host port published for both gameplay (UDP) and RCON (TCP). The defaults are `Lega Dev Loc Lin` and `27019`.
-The port inside the container stays `27019`. To override the defaults, set the variables in PowerShell before
-running the launcher from the repository root.
-
-```powershell
-$env:LEGA_SERVER_NAME = 'Lega Linux Test'
-$env:LEGA_PUBLISHED_PORT = '27018'
-.\scripts\start-linux-dev.cmd
-```
-
-The entrypoint passes the name to `+hostname` with literal double quotes. `srcds_run` expands its command
-string without shell quotes, so SRCDS needs those literal double quotes to parse a multiword name.
-[Compose interpolation](https://docs.docker.com/reference/compose-file/interpolation/),
-[shell field splitting](https://man7.org/linux/man-pages/man1/dash.1.html).
+Each container uses the default SRCDS port `27015`. Compose publishes UDP and TCP on the host port assigned to its
+number.
 
 ## Connect And Watch The Console
 
 See [local development ports and LAN discovery](server-launch-arguments.md#local-development-ports-and-lan-discovery)
-for in-game menu discovery and port assignments for numbered instances.
+for shared launch settings and in-game menu discovery.
 
-With no host address in the port mapping, Docker Desktop listens on all host interfaces. From the same Windows
-machine, use `connect 127.0.0.1:27019` in the game console or substitute the configured host port. `127.0.0.1` is
-the Windows host's loopback address. Docker forwards the connection to the server in the container.
+The local port mappings use `127.0.0.1` by default. From the Windows host, use `connect 127.0.0.1:27017`
+for `Lega 3`, or substitute the port for the selected number. For access on the LAN, set `LEGA_BIND_ADDRESS`
+to the IPv4 address of the host's LAN adapter before starting the services.
 Run `rcon status` after authenticating to confirm the server name and current map.
 [Docker Desktop port publishing](https://docs.docker.com/desktop/features/networking/#how-exposed-ports-work),
 [Server commands](server-commands.md).
 
 Docker Desktop **Logs** shows the container process's standard output and error streams. For the live SRCDS
-console, open **Containers → lega-linux-dev → Exec** and follow the file written by `-condebug`. It includes game
+console, open **Exec** for the selected service and follow the file written by `-condebug`. It includes game
 events and chat lines that can be absent from **Logs**.
 
 ```sh
-tail --lines=30 --follow /workspace/lega-server/local/servers/linux/left4dead2/console.log
+tail --lines=30 --follow /workspace/lega-server/local/instances/linux/lega-3/run/left4dead2/console.log
 ```
 
 `--lines=30` shows the last 30 lines when the command starts. `--follow` streams new lines as the file grows. Use

@@ -2,14 +2,14 @@
 
 The Windows launcher passes these arguments to `srcds.exe`.
 
-| Argument                       | Behavior and purpose                                                                                                                                                        |
-|--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `-console`                     | Selects the Windows console interface. Local runs use it to inspect startup and issue server commands.                                                                      |
-| `-condebug`                    | Writes console output to `left4dead2/console.log`. Local runs use the file to compare startup, map changes, and warnings across builds. The file can include multiple runs. |
-| `-game left4dead2`             | Selects the Left 4 Dead 2 game directory and its content search paths.                                                                                                      |
-| `-port 27020`                  | Selects the local Windows server port. SRCDS defaults to `27015`.                                                                                                           |
-| `+hostname "Lega Dev Loc Win"` | Sets the name shown for the local server in the game menu.                                                                                                                  |
-| `+map c1m2_streets`            | Executes `map c1m2_streets` at startup. The launcher selects Streets, the second chapter of Dead Center, as its repeatable local entry point.                               |
+| Argument                    | Behavior and purpose                                                                                                                                                                       |
+|-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-console`                  | Selects the Windows console interface. The launcher hides the window. Use RCON for commands.                                                                                               |
+| `-condebug`                 | Writes console output to `left4dead2/console.log`. Local runs use the file to compare startup, map changes, and warnings across builds. Rebuilding the instance replaces its console file. |
+| `-game left4dead2`          | Selects the Left 4 Dead 2 game directory and its content search paths.                                                                                                                     |
+| `-port <port>`              | Selects the local Windows server port. SRCDS defaults to `27015`.                                                                                                                          |
+| `+hostname "Lega <number>"` | Sets the name shown for the local server in the game menu.                                                                                                                                 |
+| `+map c1m2_streets`         | Executes `map c1m2_streets` at startup. The launcher selects Streets, the second chapter of Dead Center, as its repeatable local entry point.                                              |
 
 [Steam Support launch options](https://help.steampowered.com/en/faqs/view/7D01-D2DD-D75E-2955) describes the `+` syntax
 and console logging.
@@ -30,12 +30,15 @@ under **Steam Group Servers** in the main menu. Leave `sv_steamgroup` unset for 
 [L4D2 LAN setup guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2932371608).
 
 Assign numbered local dev instances consecutive host ports. Instance 1 uses `27015`, instance 2 uses `27016`, and
-instance 6 uses `27020`. This gives six distinct ports per host IP within the default LAN scan. For Docker, use the
-published UDP port for this assignment. For a server outside the scan range or absent from the menu, use
+instance 6 uses `27020`. This gives six distinct ports per host IP within the default LAN scan. Select the
+LAN adapter's IPv4 address to make the server reachable on that network. The local launchers default to
+loopback for direct connections from the host. For a server absent from the menu, use
 `connect <address>:<port>` in the game console.
 
-The existing standalone Windows launcher still uses `27020`, where menu discovery was verified. The Linux Docker
-launcher still publishes `27019` by default. The sequential assignment applies to numbered local instances.
+Windows and Docker Compose read [local.env](../../servers/l4d2/local.env). It sets the host IPv4 address
+(`LEGA_BIND_ADDRESS`), initial map (`LEGA_MAP`), and one host port per number (`LEGA_PORT_<number>`).
+Set a matching environment variable before launching to override a value without editing the file.
+Use distinct host ports when running both platforms on the same address.
 
 ## Public matchmaking
 

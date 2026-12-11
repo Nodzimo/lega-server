@@ -15,8 +15,14 @@ if [ ! -s "$server/.lega-prepared" ]; then
     printf 'prepared\n' > "$server/.lega-prepared"
 fi
 
-python3 "$repository/scripts/assemble-server.py" linux
+if [ "${1:-}" = "--prepare-game" ]; then
+    exit 0
+fi
 
-cd "$server"
-exec ./srcds_run -norestart -console -condebug -game left4dead2 -port 27019 \
-    +hostname "\"$LEGA_SERVER_NAME\"" +map c1m2_streets
+number="${1:?Missing instance number}"
+layout=$repository/servers/l4d2/layout.toml
+python3 "$repository/scripts/assemble-server.py" linux --prepare "$layout" --instance "$number"
+
+cd "$repository/local/instances/linux/lega-$number/run"
+exec ./srcds_run -norestart -console -condebug -strictportbind -game left4dead2 \
+    +hostname "\"Lega $number\"" +map "${LEGA_MAP:?Missing start map}"

@@ -23,6 +23,8 @@
       <w>sourcemod</w>
       <w>srcds</w>
       <w>steamcmd</w>
+      <w>strictportbind</w>
+      <w>usercon</w>
     </words>
   </dictionary>
 </component>

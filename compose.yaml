@@ -1,29 +1,108 @@
 name: lega-linux-dev
 
+x-server: &server
+  image: lega-linux-dev
+  build:
+    context: .
+    dockerfile: docker/linux-dev/Dockerfile
+  platform: linux/amd64
+  init: true
+  environment:
+    LEGA_MAP: "${LEGA_MAP:?}"
+
+x-private: &private
+  type: bind
+  source: ../lega-private/servers
+  target: /workspace/lega-private/servers
+  read_only: true
+  bind:
+    create_host_path: false
+
+x-port: &port
+  target: 27015
+  host_ip: "${LEGA_BIND_ADDRESS:?}"
+
 services:
-  server:
-    image: lega-linux-dev
-    build:
-      context: .
-      dockerfile: docker/linux-dev/Dockerfile
-    platform: linux/amd64
-    container_name: lega-linux-dev
-    init: true
-    environment:
-      LEGA_SERVER_NAME: "${LEGA_SERVER_NAME:-Lega Dev Loc Lin}"
-    ports:
-      - "${LEGA_PUBLISHED_PORT:-27019}:27019/udp"
-      - "${LEGA_PUBLISHED_PORT:-27019}:27019/tcp"
+  prepare:
+    <<: *server
+    profiles: [maintenance]
+    command: [--prepare-game]
     volumes:
       - game:/workspace/lega-server/local/servers/linux
-      - type: bind
-        source: ../lega-private/servers
-        target: /workspace/lega-private/servers
-        read_only: true
-        bind:
-          create_host_path: false
+
+  server-1:
+    <<: *server
+    command: ["1"]
+    ports:
+      - { <<: *port, published: "${LEGA_PORT_1:?}", protocol: udp }
+      - { <<: *port, published: "${LEGA_PORT_1:?}", protocol: tcp }
+    volumes:
+      - game:/workspace/lega-server/local/servers/linux:ro
+      - instance-1:/workspace/lega-server/local/instances/linux
+      - *private
+
+  server-2:
+    <<: *server
+    command: ["2"]
+    ports:
+      - { <<: *port, published: "${LEGA_PORT_2:?}", protocol: udp }
+      - { <<: *port, published: "${LEGA_PORT_2:?}", protocol: tcp }
+    volumes:
+      - game:/workspace/lega-server/local/servers/linux:ro
+      - instance-2:/workspace/lega-server/local/instances/linux
+      - *private
+
+  server-3:
+    <<: *server
+    command: ["3"]
+    ports:
+      - { <<: *port, published: "${LEGA_PORT_3:?}", protocol: udp }
+      - { <<: *port, published: "${LEGA_PORT_3:?}", protocol: tcp }
+    volumes:
+      - game:/workspace/lega-server/local/servers/linux:ro
+      - instance-3:/workspace/lega-server/local/instances/linux
+      - *private
+
+  server-4:
+    <<: *server
+    command: ["4"]
+    ports:
+      - { <<: *port, published: "${LEGA_PORT_4:?}", protocol: udp }
+      - { <<: *port, published: "${LEGA_PORT_4:?}", protocol: tcp }
+    volumes:
+      - game:/workspace/lega-server/local/servers/linux:ro
+      - instance-4:/workspace/lega-server/local/instances/linux
+      - *private
+
+  server-5:
+    <<: *server
+    command: ["5"]
+    ports:
+      - { <<: *port, published: "${LEGA_PORT_5:?}", protocol: udp }
+      - { <<: *port, published: "${LEGA_PORT_5:?}", protocol: tcp }
+    volumes:
+      - game:/workspace/lega-server/local/servers/linux:ro
+      - instance-5:/workspace/lega-server/local/instances/linux
+      - *private
+
+  server-6:
+    <<: *server
+    command: ["6"]
+    ports:
+      - { <<: *port, published: "${LEGA_PORT_6:?}", protocol: udp }
+      - { <<: *port, published: "${LEGA_PORT_6:?}", protocol: tcp }
+    volumes:
+      - game:/workspace/lega-server/local/servers/linux:ro
+      - instance-6:/workspace/lega-server/local/instances/linux
+      - *private
 
 volumes:
   game:
     name: lega-linux-dev
     external: true
+  instance-1:
+  instance-2:
+  instance-3:
+  instance-4:
+  instance-5:
+  instance-6:

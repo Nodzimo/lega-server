@@ -1,5 +1,4 @@
 from argparse import ArgumentParser
-from filecmp import cmp
 from os import environ, link, name as os_name
 from pathlib import Path
 from re import fullmatch
@@ -20,19 +19,6 @@ STATE_DIRECTORIES = (
     GAME_DIR / "addons/sourcemod/logs",
 )
 PACKAGES = ("metamod", "sourcemod", "accelerator")
-MANAGED_FILES = (
-    Path("left4dead2/cfg/rcon.cfg"),
-    Path("left4dead2/addons/sourcemod/configs/admins_simple.ini"),
-)
-MANAGED_DIRECTORIES = (
-    "left4dead2/addons/metamod/bin",
-    "left4dead2/addons/sourcemod/bin",
-    "left4dead2/addons/sourcemod/configs/sql-init-scripts",
-    "left4dead2/addons/sourcemod/extensions",
-    "left4dead2/addons/sourcemod/gamedata",
-    "left4dead2/addons/sourcemod/plugins",
-    "left4dead2/addons/sourcemod/translations",
-)
 
 
 def collect_files(*roots: Path, require_files: bool = False) -> dict[Path, Path]:
@@ -206,67 +192,37 @@ def prepare_instances(platform: str, plans: dict[str, dict[Path, Path]]) -> None
 
 
 def list_public_inputs(platform: str) -> None:
-    inputs = list(collect_package_files(platform).values())
+    inputs = [(REPOSITORY / GAME / "layout.toml").resolve(strict=True), *collect_package_files(platform).values()]
     for directory in base_directories(REPOSITORY / GAME, platform):
         inputs.extend(collect_files(directory).values())
+    for profile in (REPOSITORY / GAME / "profiles").glob("*"):
+        inputs.extend(collect_files(profile / "common", profile / platform).values())
 
     stdout.reconfigure(encoding="utf-8", newline="\n")
     for path in sorted(source.relative_to(REPOSITORY).as_posix() for source in inputs):
         print(path)
 
 
-def assemble(platform: str) -> None:
-    server = (REPOSITORY / "local/servers" / platform).resolve()
-    if not (server / "left4dead2/gameinfo.txt").is_file():
-        raise FileNotFoundError(f"Install the {platform} server first: {server}")
-
-    files = collect_package_files(platform)
-    files.update(collect_base_files(platform))
-
-    obsolete = []
-    for relative in MANAGED_FILES:
-        destination = server / relative
-        if relative not in files and destination.is_file():
-            if not destination.parent.resolve().is_relative_to(server):
-                raise ValueError(f"Managed file is outside the server: {destination}")
-            obsolete.append(destination)
-
-    for directory in MANAGED_DIRECTORIES:
-        managed = server / directory
-        if not managed.resolve().is_relative_to(server):
-            raise ValueError(f"Managed directory is outside the server: {managed}")
-        for destination in managed.rglob("*"):
-            if destination.is_file() and destination.relative_to(server) not in files:
-                obsolete.append(destination)
-
-    copied = 0
-    for relative, source in files.items():
-        destination = server / relative
-        if destination.is_file() and cmp(source, destination, shallow=False):
-            continue
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        copy2(source, destination)
-        copied += 1
-
-    for destination in obsolete:
-        destination.unlink()
-
-    print(f"Assembled {platform}: {copied} copied, {len(files) - copied} unchanged, {len(obsolete)} removed.")
-
-
 if __name__ == "__main__":
     parser = ArgumentParser(description="Apply Lega packages and configuration to a stopped L4D2 server.")
     parser.add_argument("platform", choices=("windows", "linux"))
-    mode = parser.add_mutually_exclusive_group()
+    mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--list-public-inputs", action="store_true", help="List public inputs without installing files.")
     mode.add_argument("--plan", type=Path, metavar="LAYOUT", help="List instance inputs from a TOML layout without copying.")
     mode.add_argument("--prepare", type=Path, metavar="LAYOUT", help="Prepare clean instance trees from a shared installation.")
+    parser.add_argument("--instance", help="Limit the plan or preparation to one instance number.")
     args = parser.parse_args()
-    if args.plan:
-        list_instance_plans(instance_plans(args.platform, args.plan))
-    elif args.prepare:
-        prepare_instances(args.platform, instance_plans(args.platform, args.prepare))
-    elif args.list_public_inputs:
+    if args.list_public_inputs:
+        if args.instance:
+            parser.error("--instance requires a layout")
         list_public_inputs(args.platform)
     else:
-        assemble(args.platform)
+        plans = instance_plans(args.platform, args.plan or args.prepare)
+        if args.instance:
+            if args.instance not in plans:
+                parser.error(f"instance {args.instance} is not in the layout")
+            plans = {args.instance: plans[args.instance]}
+        if args.plan:
+            list_instance_plans(plans)
+        else:
+            prepare_instances(args.platform, plans)
