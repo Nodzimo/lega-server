@@ -6,6 +6,8 @@
       <w>clientprefs</w>
       <w>condebug</w>
       <w>coolify</w>
+      <w>delims</w>
+      <w>endlocal</w>
       <w>errexit</w>
       <w>errorlevel</w>
       <w>gamedata</w>
@@ -24,6 +26,7 @@
       <w>srcds</w>
       <w>steamcmd</w>
       <w>strictportbind</w>
+      <w>usebackq</w>
       <w>usercon</w>
     </words>
   </dictionary>

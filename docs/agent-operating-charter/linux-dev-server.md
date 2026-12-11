@@ -26,8 +26,9 @@ the game volume, so future installs or updates may prompt again. Ordinary server
 
 ## Start And Apply Changes
 
-Use [`scripts/start-linux-dev.cmd 3`](../../scripts/start-linux-dev.cmd) to start `Lega 3`.
-Run `scripts/start-linux-dev.cmd all` to start all six. With no number, the launcher selects `Lega 1`.
+Double-click [`scripts/start-linux-dev.cmd`](../../scripts/start-linux-dev.cmd) and enter a server number.
+Press Enter for `Lega 1`, `A` for all servers or `Q` to quit. To skip the menu, run
+`scripts/start-linux-dev.cmd 3` or `scripts/start-linux-dev.cmd all`.
 The launcher builds the shared image, prepares the game in the existing `lega-linux-dev` volume,
 then starts the selected [Compose services](../../compose.yaml).
 Each running server mounts the game volume read-only and has its own instance volume.

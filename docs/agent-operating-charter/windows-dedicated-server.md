@@ -18,8 +18,9 @@ for the Linux depot.
 2. Run [`scripts/install-server.cmd`](../../scripts/install-server.cmd) and wait for SteamCMD to report success.
    It installs or updates `local/servers/windows/`. Stop the server before updating the game files.
 3. Run [`scripts/trim-server.cmd`](../../scripts/trim-server.cmd) if you want to remove stock videos and textures.
-4. Run [`scripts/start-server.cmd 3`](../../scripts/start-server.cmd) for `Lega 3`, or
-   `scripts/start-server.cmd all` for every number in the layout. With no number, the launcher selects `Lega 1`.
+4. Double-click [`scripts/start-server.cmd`](../../scripts/start-server.cmd) and enter a server number.
+   Press Enter for `Lega 1`, `A` for all servers or `Q` to quit. To skip the menu, run
+   `scripts/start-server.cmd 3` or `scripts/start-server.cmd all`.
    Stop the selected instances before starting them again with changed files.
 5. Join `Lega 3` from the game menu or use `connect <host-LAN-IPv4>:27017`.
    See [local ports and LAN discovery](server-launch-arguments.md#local-development-ports-and-lan-discovery).
