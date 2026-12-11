@@ -22,7 +22,7 @@ x-port: &port
   target: 27015
 
 services:
-  installer:
+  install:
     <<: *server
     profiles: [ maintenance ]
     command: [ --install-game ]

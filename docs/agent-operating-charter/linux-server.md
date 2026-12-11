@@ -21,7 +21,7 @@ into the server installation first. Lega's installation starts with the Linux fi
 [Valve issue #11522](https://github.com/ValveSoftware/steam-for-linux/issues/11522),
 [LinuxGSM workaround](https://github.com/GameServerManagers/LinuxGSM/pull/4979/files).
 
-The installer and launcher use the same [Compose project](../../compose.yaml). Use the same project name for
+The `install` service and the servers use the same [Compose project](../../compose.yaml). Use the same project name for
 both operations. Compose creates the `game` volume on first use and reuses it on subsequent starts. Changing
 the project name selects a different set of volumes.
 

@@ -10,7 +10,7 @@ if [ "${1:-}" = "--install-game" ]; then
 fi
 
 if [ ! -x "$server/srcds_linux" ]; then
-    echo "Run the installer service to install the Linux server first." >&2
+    echo "Linux server files missing. Run the 'install' service first." >&2
     exit 1
 fi
 
