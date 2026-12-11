@@ -24,5 +24,5 @@ layout=$repository/servers/l4d2/layout.toml
 python3 "$repository/scripts/assemble-server.py" linux --prepare "$layout" --instance "$number"
 
 cd "$repository/local/instances/linux/lega-$number/run"
-exec ./srcds_run -norestart -console -condebug -strictportbind -game left4dead2 \
+exec ./srcds_run -norestart -condebug \
     +hostname "\"Lega $number\"" +map "${LEGA_MAP:?Missing start map}"

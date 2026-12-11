@@ -1,15 +1,17 @@
 # Dedicated Server Launch Arguments
 
-The Windows launcher passes these arguments to `srcds.exe`.
+Both launchers set `+hostname "Lega <number>"` and `+map <map>`. Local runs start on `c1m2_streets`,
+the second chapter of Dead Center. `-condebug` writes console output to `left4dead2/console.log` in
+each instance's run directory. Rebuilding the instance replaces this log.
 
-| Argument                    | Behavior and purpose                                                                                                                                                                       |
-|-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `-console`                  | Selects the Windows console interface. The launcher hides the window. Use RCON for commands.                                                                                               |
-| `-condebug`                 | Writes console output to `left4dead2/console.log`. Local runs use the file to compare startup, map changes, and warnings across builds. Rebuilding the instance replaces its console file. |
-| `-game left4dead2`          | Selects the Left 4 Dead 2 game directory and its content search paths.                                                                                                                     |
-| `-port <port>`              | Selects the local Windows server port. SRCDS defaults to `27015`.                                                                                                                          |
-| `+hostname "Lega <number>"` | Sets the name shown for the local server in the game menu.                                                                                                                                 |
-| `+map c1m2_streets`         | Executes `map c1m2_streets` at startup. The launcher selects Streets, the second chapter of Dead Center, as its repeatable local entry point.                                              |
+[Windows](../../scripts/start-server.ps1) uses `-console` for unattended startup and `-game left4dead2`
+to select the game. The launcher hides the console window. Use RCON for commands.
+`-ip` and `-port` select the local address and requested port. If the port is busy, L4D2 can select
+another even with `-strictportbind`. Check the `Network:` line in the instance log for the actual port.
+
+[Linux](../../docker/linux-dev/start.sh) uses the L4D2 `srcds_run` wrapper, which selects `left4dead2`
+by default. `-norestart` lets a server failure stop the container so the wrapper cannot silently
+restart the process inside it.
 
 [Steam Support launch options](https://help.steampowered.com/en/faqs/view/7D01-D2DD-D75E-2955) describes the `+` syntax
 and console logging.

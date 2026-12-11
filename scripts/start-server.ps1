@@ -35,7 +35,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 foreach ($number in $numbers) {
     $directory = Join-Path $repository "local/instances/windows/lega-$number/run"
     $port = $settings["LEGA_PORT_$number"]
-    $arguments = @('-console', '-condebug', '-usercon', '-strictportbind', '-ip', $address.IPAddressToString, '-game', 'left4dead2',
+    $arguments = @('-console', '-condebug', '-ip', $address.IPAddressToString, '-game', 'left4dead2',
         '-port', $port, '+hostname', ('"Lega {0}"' -f $number), '+map', $settings.LEGA_MAP)
     $process = Start-Process -FilePath (Join-Path $directory 'srcds.exe') -WorkingDirectory $directory -ArgumentList $arguments -WindowStyle Hidden -PassThru
     Write-Output "Started Lega $number on port $port (PID $($process.Id))."
