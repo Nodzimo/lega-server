@@ -32,8 +32,9 @@ under **Steam Group Servers** in the main menu. Leave `sv_steamgroup` unset for 
 [L4D2 LAN setup guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2932371608).
 
 Windows and Docker Compose share [local.env](../../servers/l4d2/local.env). It assigns ports `27015–27020`
-to instances 1–6 and sets the initial map (`LEGA_MAP`). Override `LEGA_PORT_<number>` or `LEGA_MAP` in
-the environment for one launch. Use different numbers when running both platforms on the same host.
+to instances 1–6 and sets the initial map (`LEGA_MAP`). The Linux launcher passes the configured port to SRCDS
+with `-port`. Compose publishes TCP and UDP on that same number. Override `LEGA_PORT_<number>` or `LEGA_MAP` in
+the environment for one launch. Test Windows and Docker in turn when using the default ports on the same host.
 
 ### Why local servers listen on all interfaces
 
@@ -43,6 +44,11 @@ players can discover or join a server.
 - **Windows.** With `-ip 127.0.0.1`, RCON worked but LAN discovery and a local game connection failed.
   Omitting `-ip` restored UDP discovery but bound RCON to a Hyper-V adapter on a multi-adapter host.
   `-ip 0.0.0.0` binds both sockets on all IPv4 interfaces without hardcoding an adapter address.
+  In a local Windows check with the game closed, Steam marked Left 4 Dead 2 as running when a test
+  instance omitted `-ip`. The Steam client logged the test `srcds.exe` under game App ID `550`.
+  With the standard launcher and `-ip 0.0.0.0`, Windows servers ran and the player could launch the game
+  afterward. Keep the explicit wildcard bind for this launcher.
+  [Similar Steam client report](https://steamcommunity.com/groups/SteamClientBeta/discussions/0/1736633878450918615/).
 - **Docker Desktop.** Publishing on `127.0.0.1` allowed direct queries from the host but missed LAN
   broadcasts. [Compose](../../compose.yaml) omits `host_ip` so Docker publishes on
   [all host addresses by default](https://docs.docker.com/engine/network/port-publishing/).
