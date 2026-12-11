@@ -8,6 +8,13 @@ Lega Server builds and runs Left 4 Dead 2 dedicated servers on Windows and Linux
   reason. Verify defaults before relying on them.
 - Use long option names in scripts and documented commands when the tool provides a long form.
 
+## Project checks
+
+Exclude local installations and scratch directories from indexing. Keep versioned files indexed and limit
+proofreading exclusions to third-party packages. Scope other exceptions to the affected inspection and files.
+After formatting Python, verify that importing each script leaves the command line untouched and that the
+assembly plans for both platforms are unchanged.
+
 ## References
 
 - [Windows dedicated server](docs/agent-operating-charter/windows-dedicated-server.md) for SteamCMD, ports, and host

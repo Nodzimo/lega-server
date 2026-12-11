@@ -28,7 +28,7 @@ the game volume, so future installs or updates may prompt again. Ordinary server
 
 The interactive menu reads [the layout](../../servers/l4d2/layout.toml) with Python 3.11 or newer on Windows.
 Double-click [`scripts/start-linux-dev.cmd`](../../scripts/start-linux-dev.cmd) and enter a server number.
-Press Enter for `Lega 1`, `A` for all servers or `Q` to quit. To skip the menu, run
+Press Enter for the lowest number, `A` for all servers or `Q` to quit. To skip the menu, run
 `scripts/start-linux-dev.cmd 3` or `scripts/start-linux-dev.cmd all`.
 The launcher builds the shared image, prepares the game in the existing `lega-linux-dev` volume,
 then starts the selected [Compose services](../../compose.yaml).

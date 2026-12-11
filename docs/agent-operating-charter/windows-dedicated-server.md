@@ -13,13 +13,13 @@ for the Linux depot.
 ## Install, assemble, and start
 
 1. Keep the SteamCMD archive in `local/tools/steamcmd/` and extract it to `local/tools/steamcmd/steamcmd/`.
-   Have Python available as `python` on the PATH.
+   Put PowerShell 7 (`pwsh`) and Python 3.11 or newer (`python`) on the PATH.
    Set up the sibling checkout described in [Server layout and assembly](server-layout.md).
 2. Run [`scripts/install-server.cmd`](../../scripts/install-server.cmd) and wait for SteamCMD to report success.
    It installs or updates `local/servers/windows/`. Stop the server before updating the game files.
 3. Run [`scripts/trim-server.cmd`](../../scripts/trim-server.cmd) if you want to remove stock videos and textures.
 4. Double-click [`scripts/start-server.cmd`](../../scripts/start-server.cmd) and enter a server number.
-   Press Enter for `Lega 1`, `A` for all servers or `Q` to quit. To skip the menu, run
+   Press Enter for the lowest number, `A` for all servers or `Q` to quit. To skip the menu, run
    `scripts/start-server.cmd 3` or `scripts/start-server.cmd all`.
    Stop the selected instances before starting them again with changed files.
 5. Join `Lega 3` from the game menu or use `connect <host-LAN-IPv4>:27017`.
