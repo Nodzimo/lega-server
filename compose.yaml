@@ -18,9 +18,6 @@ x-private: &private
   bind:
     create_host_path: false
 
-x-port: &port
-  target: 27015
-
 services:
   install:
     <<: *server
@@ -38,10 +35,10 @@ services:
 
   server-1:
     <<: *server
-    command: [ "1" ]
+    command: [ "1", -port, &port-1 "${LEGA_PORT_1:?}" ]
     ports:
-      - { <<: *port, published: "${LEGA_PORT_1:?}", protocol: udp }
-      - { <<: *port, published: "${LEGA_PORT_1:?}", protocol: tcp }
+      - { target: *port-1, published: *port-1, protocol: udp }
+      - { target: *port-1, published: *port-1, protocol: tcp }
     volumes:
       - game:/workspace/lega-server/local/servers/linux:ro
       - instance-1:/workspace/lega-server/local/instances/linux
@@ -49,10 +46,10 @@ services:
 
   server-2:
     <<: *server
-    command: [ "2" ]
+    command: [ "2", -port, &port-2 "${LEGA_PORT_2:?}" ]
     ports:
-      - { <<: *port, published: "${LEGA_PORT_2:?}", protocol: udp }
-      - { <<: *port, published: "${LEGA_PORT_2:?}", protocol: tcp }
+      - { target: *port-2, published: *port-2, protocol: udp }
+      - { target: *port-2, published: *port-2, protocol: tcp }
     volumes:
       - game:/workspace/lega-server/local/servers/linux:ro
       - instance-2:/workspace/lega-server/local/instances/linux
@@ -60,10 +57,10 @@ services:
 
   server-3:
     <<: *server
-    command: [ "3" ]
+    command: [ "3", -port, &port-3 "${LEGA_PORT_3:?}" ]
     ports:
-      - { <<: *port, published: "${LEGA_PORT_3:?}", protocol: udp }
-      - { <<: *port, published: "${LEGA_PORT_3:?}", protocol: tcp }
+      - { target: *port-3, published: *port-3, protocol: udp }
+      - { target: *port-3, published: *port-3, protocol: tcp }
     volumes:
       - game:/workspace/lega-server/local/servers/linux:ro
       - instance-3:/workspace/lega-server/local/instances/linux
@@ -71,10 +68,10 @@ services:
 
   server-4:
     <<: *server
-    command: [ "4" ]
+    command: [ "4", -port, &port-4 "${LEGA_PORT_4:?}" ]
     ports:
-      - { <<: *port, published: "${LEGA_PORT_4:?}", protocol: udp }
-      - { <<: *port, published: "${LEGA_PORT_4:?}", protocol: tcp }
+      - { target: *port-4, published: *port-4, protocol: udp }
+      - { target: *port-4, published: *port-4, protocol: tcp }
     volumes:
       - game:/workspace/lega-server/local/servers/linux:ro
       - instance-4:/workspace/lega-server/local/instances/linux
@@ -82,10 +79,10 @@ services:
 
   server-5:
     <<: *server
-    command: [ "5" ]
+    command: [ "5", -port, &port-5 "${LEGA_PORT_5:?}" ]
     ports:
-      - { <<: *port, published: "${LEGA_PORT_5:?}", protocol: udp }
-      - { <<: *port, published: "${LEGA_PORT_5:?}", protocol: tcp }
+      - { target: *port-5, published: *port-5, protocol: udp }
+      - { target: *port-5, published: *port-5, protocol: tcp }
     volumes:
       - game:/workspace/lega-server/local/servers/linux:ro
       - instance-5:/workspace/lega-server/local/instances/linux
@@ -93,10 +90,10 @@ services:
 
   server-6:
     <<: *server
-    command: [ "6" ]
+    command: [ "6", -port, &port-6 "${LEGA_PORT_6:?}" ]
     ports:
-      - { <<: *port, published: "${LEGA_PORT_6:?}", protocol: udp }
-      - { <<: *port, published: "${LEGA_PORT_6:?}", protocol: tcp }
+      - { target: *port-6, published: *port-6, protocol: udp }
+      - { target: *port-6, published: *port-6, protocol: tcp }
     volumes:
       - game:/workspace/lega-server/local/servers/linux:ro
       - instance-6:/workspace/lega-server/local/instances/linux
