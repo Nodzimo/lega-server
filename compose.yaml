@@ -20,7 +20,6 @@ x-private: &private
 
 x-port: &port
   target: 27015
-  host_ip: "${LEGA_BIND_ADDRESS:?}"
 
 services:
   prepare:

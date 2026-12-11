@@ -21,9 +21,8 @@ for the Linux depot.
 4. Run [`scripts/start-server.cmd 3`](../../scripts/start-server.cmd) for `Lega 3`, or
    `scripts/start-server.cmd all` for every number in the layout. With no number, the launcher selects `Lega 1`.
    Stop the selected instances before starting them again with changed files.
-5. Connect to `127.0.0.1:27017` for `Lega 3`. See
-   the [local port map](server-launch-arguments.md#local-development-ports-and-lan-discovery)
-   for other numbers and shared launch settings.
+5. Join `Lega 3` from the game menu or use `connect <host-LAN-IPv4>:27017`.
+   See [local ports and LAN discovery](server-launch-arguments.md#local-development-ports-and-lan-discovery).
 
 Use [`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd) to prepare the files without starting SRCDS.
 Pass `--instance 3` to prepare a single stopped server.

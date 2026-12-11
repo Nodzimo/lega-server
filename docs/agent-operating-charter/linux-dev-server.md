@@ -62,12 +62,8 @@ number.
 
 ## Connect And Watch The Console
 
-See [local development ports and LAN discovery](server-launch-arguments.md#local-development-ports-and-lan-discovery)
-for shared launch settings and in-game menu discovery.
-
-The local port mappings use `127.0.0.1` by default. From the Windows host, use `connect 127.0.0.1:27017`
-for `Lega 3`, or substitute the port for the selected number. For access on the LAN, set `LEGA_BIND_ADDRESS`
-to the IPv4 address of the host's LAN adapter before starting the services.
+Join `Lega 3` from the game menu or use `connect <host-LAN-IPv4>:27017`.
+See [local ports and LAN discovery](server-launch-arguments.md#local-development-ports-and-lan-discovery).
 Run `rcon status` after authenticating to confirm the server name and current map.
 [Docker Desktop port publishing](https://docs.docker.com/desktop/features/networking/#how-exposed-ports-work),
 [Server commands](server-commands.md).

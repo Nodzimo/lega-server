@@ -31,16 +31,32 @@ under **Steam Group Servers** in the main menu. Leave `sv_steamgroup` unset for 
 [L4D2 client configuration](https://steamcommunity.com/groups/Low_End_Source/discussions/0/152391920351762324/) ·
 [L4D2 LAN setup guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2932371608).
 
-Assign numbered local dev instances consecutive host ports. Instance 1 uses `27015`, instance 2 uses `27016`, and
-instance 6 uses `27020`. This gives six distinct ports per host IP within the default LAN scan. Select the
-LAN adapter's IPv4 address to make the server reachable on that network. The local launchers default to
-loopback for direct connections from the host. For a server absent from the menu, use
-`connect <address>:<port>` in the game console.
+Windows and Docker Compose share [local.env](../../servers/l4d2/local.env). It assigns ports `27015–27020`
+to instances 1–6 and sets the initial map (`LEGA_MAP`). Override `LEGA_PORT_<number>` or `LEGA_MAP` in
+the environment for one launch. Use different numbers when running both platforms on the same host.
 
-Windows and Docker Compose read [local.env](../../servers/l4d2/local.env). It sets the host IPv4 address
-(`LEGA_BIND_ADDRESS`), initial map (`LEGA_MAP`), and one host port per number (`LEGA_PORT_<number>`).
-Set a matching environment variable before launching to override a value without editing the file.
-Use distinct host ports when running both platforms on the same address.
+### Why local servers listen on all interfaces
+
+Discovery uses UDP broadcasts. RCON uses TCP. A successful RCON command alone does not establish that
+players can discover or join a server.
+
+- **Windows.** With `-ip 127.0.0.1`, RCON worked but LAN discovery and a local game connection failed.
+  Omitting `-ip` restored UDP discovery but bound RCON to a Hyper-V adapter on a multi-adapter host.
+  `-ip 0.0.0.0` binds both sockets on all IPv4 interfaces without hardcoding an adapter address.
+- **Docker Desktop.** Publishing on `127.0.0.1` allowed direct queries from the host but missed LAN
+  broadcasts. [Compose](../../compose.yaml) omits `host_ip` so Docker publishes on
+  [all host addresses by default](https://docs.docker.com/engine/network/port-publishing/).
+
+These bindings expose game and RCON ports beyond the host. Restrict access to trusted networks.
+Use `connect <host-LAN-IPv4>:<port>` for a direct game connection, even from the host itself.
+`0.0.0.0` is a bind address, not a connection destination.
+
+Both configurations passed menu discovery, player joins, and RCON checks on L4D2. Recheck all three
+after network or engine
+changes. [An L4D2 loopback report](https://steamcommunity.com/app/550/discussions/0/592910270842812704/)
+describes a similar failure. [AlliedModders](https://forums.alliedmods.net/showthread.php?nojs=1&t=301062)
+reports wildcard binding issues with log forwarding and RCON in some Source games. Verify those features
+before reusing this setting in another game.
 
 ## Public matchmaking
 

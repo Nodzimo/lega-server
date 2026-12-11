@@ -10,10 +10,6 @@ foreach ($key in @($settings.Keys)) {
     $settings[$key] = [Environment]::GetEnvironmentVariable($key) ?? $settings[$key]
     if (!$settings[$key]) { throw "Missing local setting $key" }
 }
-$address = [ipaddress]$settings.LEGA_BIND_ADDRESS
-if ($address.AddressFamily -ne [Net.Sockets.AddressFamily]::InterNetwork -or $address -eq [ipaddress]::Any) {
-    throw 'Select a specific IPv4 address for the local server.'
-}
 $selection = @()
 if ($Instance -ne 'all') {
     $selection = @('--instance', $Instance)
@@ -35,7 +31,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 foreach ($number in $numbers) {
     $directory = Join-Path $repository "local/instances/windows/lega-$number/run"
     $port = $settings["LEGA_PORT_$number"]
-    $arguments = @('-console', '-condebug', '-ip', $address.IPAddressToString, '-game', 'left4dead2',
+    $arguments = @('-console', '-condebug', '-ip', '0.0.0.0', '-game', 'left4dead2',
         '-port', $port, '+hostname', ('"Lega {0}"' -f $number), '+map', $settings.LEGA_MAP)
     $process = Start-Process -FilePath (Join-Path $directory 'srcds.exe') -WorkingDirectory $directory -ArgumentList $arguments -WindowStyle Hidden -PassThru
     Write-Output "Started Lega $number on port $port (PID $($process.Id))."
