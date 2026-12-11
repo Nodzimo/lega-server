@@ -5,9 +5,10 @@ set `force_install_dir` before signing in. Use `validate` for deliberate integri
 replace modified files shipped by
 Steam. [SteamCMD command reference](https://developer.valvesoftware.com/wiki/SteamCMD#Running_SteamCMD), [Steam Support installation FAQ](https://help.steampowered.com/en/faqs/view/5E9C-65C2-C968-98DC), [Steam application metadata](https://steamdb.info/app/222860/).
 
-[`scripts/install-server.cmd`](../../scripts/install-server.cmd) uses anonymous login and explicitly selects the
+[`scripts/windows/install-server.cmd`](../../scripts/windows/install-server.cmd) uses anonymous login and explicitly
+selects the
 Windows depot with `+@sSteamCmdForcePlatformType windows`. The explicit platform avoids the `Missing configuration`
-error seen with automatic selection. Use the [Linux installation procedure](linux-dev-server.md#install-or-update)
+error seen with automatic selection. Use the [Linux installation procedure](linux-server.md#install-or-update)
 for the Linux depot.
 
 ## Install, assemble, and start
@@ -15,17 +16,20 @@ for the Linux depot.
 1. Keep the SteamCMD archive in `local/tools/steamcmd/` and extract it to `local/tools/steamcmd/steamcmd/`.
    Put PowerShell 7 (`pwsh`) and Python 3.11 or newer (`python`) on the PATH.
    Set up the sibling checkout described in [Server layout and assembly](server-layout.md).
-2. Run [`scripts/install-server.cmd`](../../scripts/install-server.cmd) and wait for SteamCMD to report success.
+2. Run [`scripts/windows/install-server.cmd`](../../scripts/windows/install-server.cmd) and wait for SteamCMD to report
+   success.
    It installs or updates `local/servers/windows/`. Stop the server before updating the game files.
-3. Run [`scripts/trim-server.cmd`](../../scripts/trim-server.cmd) if you want to remove stock videos and textures.
-4. Double-click [`scripts/start-server.cmd`](../../scripts/start-server.cmd) and enter a server number.
+3. Run [`scripts/windows/trim-server.cmd`](../../scripts/windows/trim-server.cmd) if you want to remove stock videos and
+   textures.
+4. Double-click [`scripts/windows/start-server.cmd`](../../scripts/windows/start-server.cmd) and enter a server number.
    Press Enter for the lowest number, `A` for all servers or `Q` to quit. To skip the menu, run
-   `scripts/start-server.cmd 3` or `scripts/start-server.cmd all`.
+   `scripts/windows/start-server.cmd 3` or `scripts/windows/start-server.cmd all`.
    Stop the selected instances before starting them again with changed files.
 5. Join `Lega 3` from the game menu or use `connect <host-LAN-IPv4>:27017`.
    See [local ports and LAN discovery](server-launch-arguments.md#local-development-ports-and-lan-discovery).
 
-Use [`scripts/assemble-server.cmd`](../../scripts/assemble-server.cmd) to prepare the files without starting SRCDS.
+Use [`scripts/windows/assemble-server.cmd`](../../scripts/windows/assemble-server.cmd) to prepare the files without
+starting SRCDS.
 Pass `--instance 3` to prepare a single stopped server.
 
 SRCDS uses `27015/UDP` for gameplay by

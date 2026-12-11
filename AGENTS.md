@@ -19,7 +19,7 @@ assembly plans for both platforms are unchanged.
 
 - [Windows dedicated server](docs/agent-operating-charter/windows-dedicated-server.md) for SteamCMD, ports, and host
   resources.
-- [Linux development server](docs/agent-operating-charter/linux-dev-server.md) for Docker, authenticated installation,
+- [Linux server](docs/agent-operating-charter/linux-server.md) for Docker, authenticated installation,
   and live console output.
 - [Launch arguments](docs/agent-operating-charter/server-launch-arguments.md) for the Windows launcher.
 - [Server commands](docs/agent-operating-charter/server-commands.md) for status and performance queries.

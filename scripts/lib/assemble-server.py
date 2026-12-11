@@ -7,7 +7,7 @@ from shutil import copy2, rmtree
 from subprocess import run
 from sys import stdout
 
-REPOSITORY = Path(__file__).resolve().parents[1]
+REPOSITORY = Path(__file__).resolve().parents[2]
 PRIVATE_REPOSITORY = REPOSITORY.with_name("lega-private")
 GAME = Path("servers/l4d2")
 GAME_DIR = Path("left4dead2")

@@ -1,10 +1,10 @@
-name: lega-linux-dev
+name: lega
 
 x-server: &server
-  image: lega-linux-dev
+  image: lega-server
   build:
     context: .
-    dockerfile: docker/linux-dev/Dockerfile
+    dockerfile: docker/linux/Dockerfile
   platform: linux/amd64
   init: true
   environment:
@@ -22,6 +22,13 @@ x-port: &port
   target: 27015
 
 services:
+  installer:
+    <<: *server
+    profiles: [ maintenance ]
+    command: [ --install-game ]
+    volumes:
+      - game:/workspace/lega-server/local/servers/linux
+
   prepare:
     <<: *server
     profiles: [ maintenance ]
@@ -97,8 +104,6 @@ services:
 
 volumes:
   game:
-    name: lega-linux-dev
-    external: true
   instance-1:
   instance-2:
   instance-3:

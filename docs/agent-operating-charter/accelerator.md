@@ -36,7 +36,7 @@ upstream follow-up confirms that the L4D2-bundled `libstdc++` still needs to be 
 should be unnecessary with this fix. [SourceMod PR #2622](https://github.com/alliedmodders/sourcemod/pull/2622) ·
 [SourceMod build history](https://www.sourcemod.net/downloads.php?branch=stable) · [Upstream follow-up](https://github.com/asherkin/accelerator/issues/44#issuecomment-7123208522)
 
-The [Linux preparation step](linux-dev-server.md#start-and-apply-changes) removes the two files from the installed
+The [Linux preparation step](linux-server.md#start-and-apply-changes) removes the two files from the installed
 Steam game volume before SRCDS starts. The image provides the system x86 libraries. Both extension loading and dump
 upload were verified locally with those libraries and the stock `srcds_run` path.
 

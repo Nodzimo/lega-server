@@ -1,7 +1,7 @@
 **
-!docker/linux-dev/start.sh
-!scripts/assemble-server.py
-!scripts/trim-server.py
+!docker/linux/start.sh
+!scripts/lib/assemble-server.py
+!scripts/lib/trim-server.py
 !servers/l4d2/layout.toml
 !servers/l4d2/base/common/**
 !servers/l4d2/base/linux/**

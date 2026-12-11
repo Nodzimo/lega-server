@@ -4,12 +4,12 @@ Both launchers set `+hostname "Lega <number>"` and `+map <map>`. Local runs star
 the second chapter of Dead Center. `-condebug` writes console output to `left4dead2/console.log` in
 each instance's run directory. Rebuilding the instance replaces this log.
 
-[Windows](../../scripts/start-server.ps1) uses `-console` for unattended startup and `-game left4dead2`
+[Windows](../../scripts/lib/start-server.ps1) uses `-console` for unattended startup and `-game left4dead2`
 to select the game. The launcher hides the console window. Use RCON for commands.
 `-ip` and `-port` select the local address and requested port. If the port is busy, L4D2 can select
 another even with `-strictportbind`. Check the `Network:` line in the instance log for the actual port.
 
-[Linux](../../docker/linux-dev/start.sh) uses the L4D2 `srcds_run` wrapper, which selects `left4dead2`
+[Linux](../../docker/linux/start.sh) uses the L4D2 `srcds_run` wrapper, which selects `left4dead2`
 by default. `-norestart` lets a server failure stop the container so the wrapper cannot silently
 restart the process inside it.
 

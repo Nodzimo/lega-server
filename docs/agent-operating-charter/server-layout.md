@@ -53,22 +53,23 @@ assigned to the instance from the shared layout. Keep the two checkouts side by 
 
 Package selection and destinations belong to the assembler. Docker admits Linux package and base trees through
 [`.dockerignore`](../../.dockerignore). The [image check](../../.github/workflows/linux-server-image.yml) compares
-`assemble-server.py linux --list-public-inputs` in the checkout and in the built image. This compares the paths
+`scripts/lib/assemble-server.py linux --list-public-inputs` in the checkout and in the built image. This compares the
+paths
 of the layout and public package, base, and profile files for Linux and fails if a file is missing from the image. Add
 files to their layer without adding file names to Docker rules or CI.
 
 Keep shared installations in `local/servers/<platform>/`. Use the platform launchers to prepare and start
 the selected instances. See [Windows startup](windows-dedicated-server.md#install-assemble-and-start)
-and [Linux startup](linux-dev-server.md#start-and-apply-changes).
+and [Linux startup](linux-server.md#start-and-apply-changes).
 
 ## Prepare Instance Files
 
-The [assembler](../../scripts/assemble-server.py) uses Python 3.11 or newer for the standard library TOML
+The [assembler](../../scripts/lib/assemble-server.py) uses Python 3.11 or newer for the standard library TOML
 reader. Run these commands from the repository root. Substitute `linux` for `windows` to select Linux inputs.
 
 ```text
-python scripts/assemble-server.py windows --list-instances servers/l4d2/layout.toml
-python scripts/assemble-server.py windows --plan servers/l4d2/layout.toml --instance 3
+python scripts/lib/assemble-server.py windows --list-instances servers/l4d2/layout.toml
+python scripts/lib/assemble-server.py windows --plan servers/l4d2/layout.toml --instance 3
 ```
 
 The first command lists numbers without loading packages. The second checks the full layout and prints the

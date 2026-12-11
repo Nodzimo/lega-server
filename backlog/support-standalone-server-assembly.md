@@ -6,7 +6,7 @@ status: ready
 
 ## Context
 
-The public Linux image can build on its own. [Instance assembly](../scripts/assemble-server.py) requires a
+The public Linux image can build on its own. [Instance assembly](../scripts/lib/assemble-server.py) requires a
 second checkout for base settings. [Local Compose](../compose.yaml) also requires that directory as a bind
 mount. A fresh public checkout therefore cannot start a server after installing the game.
 

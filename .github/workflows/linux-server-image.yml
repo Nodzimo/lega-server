@@ -28,19 +28,19 @@ jobs:
 
       - name: Build Linux server image
         run: |
-          docker build --platform linux/amd64 --file docker/linux-dev/Dockerfile \
+          docker build --platform linux/amd64 --file docker/linux/Dockerfile \
             --tag "$IMAGE_NAME" .
 
       - name: Check image contents
         run: |
-          expected=$(python3 scripts/assemble-server.py linux --list-public-inputs)
+          expected=$(python3 scripts/lib/assemble-server.py linux --list-public-inputs)
           actual=$(docker run --rm --entrypoint /bin/sh "$IMAGE_NAME" -o errexit -c '
             root=/workspace/lega-server
-            python3 "$root/scripts/trim-server.py" --help >/dev/null
+            python3 "$root/scripts/lib/trim-server.py" --help >/dev/null
             test -r "$HOME/.steam/sdk32/steamclient.so"
             test ! -e /workspace/lega-private
             test ! -e "$root/local/servers/linux/srcds_linux"
-            python3 "$root/scripts/assemble-server.py" linux --list-public-inputs
+            python3 "$root/scripts/lib/assemble-server.py" linux --list-public-inputs
           ')
           diff --unified --label checkout --label image <(printf '%s\n' "$expected") <(printf '%s\n' "$actual")
 

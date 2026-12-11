@@ -1,4 +1,4 @@
-# Linux Development Server
+# Linux Server
 
 Run the Linux L4D2 server from Docker Desktop on Windows in Linux container mode. Keep the `lega-server` and
 `lega-private` checkouts side by side. The launcher resolves both paths from its own location.
@@ -6,7 +6,7 @@ Run the Linux L4D2 server from Docker Desktop on Windows in Linux container mode
 ## Install Or Update
 
 1. Stop the running Lega containers in Docker Desktop. SteamCMD updates the game files shared by the instances.
-2. Run [`scripts/install-linux-dev.cmd`](../../scripts/install-linux-dev.cmd). At the `Steam>` prompt, enter
+2. Run [`scripts/linux/install-server.cmd`](../../scripts/linux/install-server.cmd). At the `Steam>` prompt, enter
    `login <steam-account>` with an account that owns Left 4 Dead 2. Enter the password and complete Steam Guard when
    prompted. The launcher sets the installation directory before
    login. [Steam Guard](https://help.steampowered.com/en/faqs/view/06b0-26e6-2cf8-254c).
@@ -21,27 +21,31 @@ into the server installation first. Lega's installation starts with the Linux fi
 [Valve issue #11522](https://github.com/ValveSoftware/steam-for-linux/issues/11522),
 [LinuxGSM workaround](https://github.com/GameServerManagers/LinuxGSM/pull/4979/files).
 
+The installer and launcher use the same [Compose project](../../compose.yaml). Use the same project name for
+both operations. Compose creates the `game` volume on first use and reuses it on subsequent starts. Changing
+the project name selects a different set of volumes.
+
 Enter account credentials only at the SteamCMD prompts. The temporary installer keeps the Steam session outside
 the game volume, so future installs or updates may prompt again. Ordinary server restarts reuse the installed game.
 
 ## Start And Apply Changes
 
 The interactive menu reads [the layout](../../servers/l4d2/layout.toml) with Python 3.11 or newer on Windows.
-Double-click [`scripts/start-linux-dev.cmd`](../../scripts/start-linux-dev.cmd) and enter a server number.
+Double-click [`scripts/linux/start-server.cmd`](../../scripts/linux/start-server.cmd) and enter a server number.
 Press Enter for the lowest number, `A` for all servers or `Q` to quit. To skip the menu, run
-`scripts/start-linux-dev.cmd 3` or `scripts/start-linux-dev.cmd all`.
-The launcher builds the shared image, prepares the game in the existing `lega-linux-dev` volume,
-then starts the selected [Compose services](../../compose.yaml).
+`scripts/linux/start-server.cmd 3` or `scripts/linux/start-server.cmd all`.
+The launcher builds the shared image, prepares the game in the shared `game` volume,
+then starts the selected Compose services.
 Each running server mounts the game volume read-only and has its own instance volume.
 
-The [container entrypoint](../../docker/linux-dev/start.sh) checks for `srcds_linux`. When
+The [container entrypoint](../../docker/linux/start.sh) checks for `srcds_linux`. When
 `.lega-prepared` is absent, the maintenance step trims the game and applies the
 [Linux C++ runtime cleanup](accelerator.md#linux-c-runtime). The installer clears the marker before an
 update or validation. Startup then prepares the selected instance with the current layout, packages,
 profiles, and both repositories' configuration. The private server inputs are mounted read-only.
 [Assembly order and file ownership](server-layout.md#apply-packages-and-configuration).
 
-The [Dockerfile](../../docker/linux-dev/Dockerfile) uses Canonical's Ubuntu 26.04 LTS container image to keep Linux
+The [Dockerfile](../../docker/linux/Dockerfile) uses Canonical's Ubuntu 26.04 LTS container image to keep Linux
 dependencies on the Ubuntu package base. The image targets `linux/amd64` and enables `i386` for SteamCMD and the x86
 L4D2 runtime. It installs `steamcmd:i386` from Multiverse and preseeds the package's license prompt with `debconf`
 for unattended image builds. The image includes `python3` for trimming and assembly and `ca-certificates` for HTTPS

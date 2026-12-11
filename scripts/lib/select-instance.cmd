@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableDelayedExpansion
 set "numbers="
-for /f %%N in ('python "%~dp0..\assemble-server.py" %~1 --list-instances "%~dp0..\..\servers\l4d2\layout.toml"') do (
+for /f %%N in ('python "%~dp0assemble-server.py" %~1 --list-instances "%~dp0..\..\servers\l4d2\layout.toml"') do (
     set "numbers=!numbers! %%N"
 )
 if not defined numbers exit /b 1

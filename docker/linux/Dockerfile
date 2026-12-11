@@ -11,8 +11,8 @@ RUN useradd --create-home --shell /bin/sh steam \
     && install --directory --owner=steam --group=steam \
         /workspace/lega-server/local/servers/linux /workspace/lega-server/local/instances/linux
 
-COPY docker/linux-dev/start.sh /usr/local/bin/start-linux-dev
-RUN sed --in-place 's/\r$//' /usr/local/bin/start-linux-dev
+COPY docker/linux/start.sh /usr/local/bin/start-server
+RUN sed --in-place 's/\r$//' /usr/local/bin/start-server
 
 ENV HOME=/home/steam
 USER steam
@@ -22,4 +22,4 @@ RUN /usr/games/steamcmd +quit \
 COPY scripts/ /workspace/lega-server/scripts/
 COPY servers/l4d2/ /workspace/lega-server/servers/l4d2/
 
-ENTRYPOINT ["/bin/sh", "/usr/local/bin/start-linux-dev"]
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/start-server"]
