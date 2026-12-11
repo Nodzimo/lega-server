@@ -1,5 +1,7 @@
-# JetBrains IDE files and shared project dictionary
+# Shared WebStorm project settings
 /.idea/*
+!/.idea/modules.xml
+!/.idea/lega-server.iml
 !/.idea/dictionaries/
 /.idea/dictionaries/*
 !/.idea/dictionaries/project.xml
@@ -9,7 +11,9 @@
 !/.idea/inspectionProfiles/profiles_settings.xml
 !/.idea/scopes/
 /.idea/scopes/*
+!/.idea/scopes/Batch_Scripts.xml
 !/.idea/scopes/Local_Docker_Compose.xml
+!/.idea/scopes/Server_Packages.xml
 
 # Local game server files
 /local/

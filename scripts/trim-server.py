@@ -1,14 +1,13 @@
 import argparse
+import re
+import zlib
 from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from hashlib import sha256
 from itertools import groupby
 from pathlib import Path
-import re
 from struct import Struct
 from tempfile import TemporaryDirectory
-import zlib
-
 
 PACKAGES = ("left4dead2", "left4dead2_dlc1", "left4dead2_dlc2", "left4dead2_dlc3", "update")
 VIDEOS = {
@@ -29,6 +28,7 @@ ENTRY = Struct("<IHHIIH")
 CHUNK_NAME = re.compile(r"pak01_[0-9]{3}\.vpk")
 
 
+# noinspection class-has-no-init
 @dataclass(frozen=True)
 class Entry:
     # VPK path components can contain bytes outside UTF-8.
@@ -77,9 +77,9 @@ def read_index(index: Path) -> tuple[int, list[Entry]]:
 
 def write_index(index: Path, entries: list[Entry], inline_data: bytearray) -> None:
     tree = bytearray()
-    for extension, matching_extension in groupby(entries, key=lambda entry: entry.extension):
+    for extension, matching_extension in groupby(entries, key=lambda item: item.extension):
         tree.extend(extension + b"\0")
-        for directory, matching_directory in groupby(matching_extension, key=lambda entry: entry.directory):
+        for directory, matching_directory in groupby(matching_extension, key=lambda item: item.directory):
             tree.extend(directory + b"\0")
             for entry in matching_directory:
                 tree.extend(entry.name + b"\0")
@@ -203,7 +203,7 @@ def main() -> None:
                     saved += video.stat().st_size
                     video.unlink()
 
-    print(f"Trim complete. Reclaimed {saved / 2**30:.3f} GiB ({saved:,} bytes).")
+    print(f"Trim complete. Reclaimed {saved / 2 ** 30:.3f} GiB ({saved:,} bytes).")
 
 
 if __name__ == "__main__":

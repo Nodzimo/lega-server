@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+    <scope name="Server Packages" pattern="file:servers/l4d2/packages//*"/>
+</component>

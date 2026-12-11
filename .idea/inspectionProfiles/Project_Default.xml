@@ -1,8 +1,20 @@
 <component name="InspectionProjectProfileManager">
     <profile version="1.0">
         <option name="myName" value="Project Default"/>
+        <inspection_tool class="BatchSetlocalWithoutEndlocal" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+            <scope name="Batch Scripts" level="WEAK WARNING" enabled="false"/>
+        </inspection_tool>
         <inspection_tool class="ComposeUnknownValues" enabled="true" level="ERROR" enabled_by_default="true">
             <scope name="Local Docker Compose" level="ERROR" enabled="false"/>
+        </inspection_tool>
+        <inspection_tool class="GrazieInspection" enabled="true" level="GRAMMAR_ERROR" enabled_by_default="true">
+            <scope name="Server Packages" level="GRAMMAR_ERROR" enabled="false"/>
+        </inspection_tool>
+        <inspection_tool class="GrazieStyle" enabled="true" level="STYLE_SUGGESTION" enabled_by_default="true">
+            <scope name="Server Packages" level="STYLE_SUGGESTION" enabled="false"/>
+        </inspection_tool>
+        <inspection_tool class="SpellCheckingInspection" enabled="true" level="TYPO" enabled_by_default="true">
+            <scope name="Server Packages" level="TYPO" enabled="false"/>
         </inspection_tool>
     </profile>
 </component>

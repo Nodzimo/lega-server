@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+    <scope name="Batch Scripts" pattern="file:scripts//*&amp;&amp;file:*.cmd"/>
+</component>

@@ -7,7 +7,6 @@ from shutil import copy2, rmtree
 from subprocess import run
 from sys import stdout
 
-
 REPOSITORY = Path(__file__).resolve().parents[1]
 PRIVATE_REPOSITORY = REPOSITORY.with_name("lega-private")
 GAME = Path("servers/l4d2")
@@ -90,7 +89,7 @@ def instance_plans(platform: str, instances: dict[str, list[str]]) -> dict[str, 
     plans = {}
     for number, profiles in instances.items():
         if not isinstance(profiles, list) or not all(
-            isinstance(name, str) and fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) for name in profiles
+                isinstance(name, str) and fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) for name in profiles
         ):
             raise ValueError(f"Instance {number}: expected a list of profile names")
 
@@ -117,13 +116,13 @@ def list_instance_plans(plans: dict[str, dict[Path, Path]]) -> None:
 def attach_game(installation: Path, output: Path, state: Path) -> None:
     junctions = {}
 
-    def link_shared(source: Path, destination: Path) -> None:
+    def link_shared(target_path: Path, link_path: Path) -> None:
         if os_name != "nt":
-            destination.symlink_to(source, target_is_directory=source.is_dir())
-        elif source.is_dir():
-            junctions[str(destination)] = str(source)
+            link_path.symlink_to(target_path, target_is_directory=target_path.is_dir())
+        elif target_path.is_dir():
+            junctions[str(link_path)] = str(target_path)
         else:
-            link(source, destination)
+            link(target_path, link_path)
 
     for source in installation.iterdir():
         if source.name not in {"left4dead2", "steamapps", ".lega-prepared"}:
@@ -150,7 +149,8 @@ def attach_game(installation: Path, output: Path, state: Path) -> None:
     config = game / "cfg"
     config.mkdir(exist_ok=True)
     for source in (installation / GAME_DIR / "cfg").iterdir():
-        if source.is_file() and source.name not in {"server.cfg", "rcon.cfg", "autoexec.cfg", "banned_user.cfg", "banned_ip.cfg"}:
+        if source.is_file() and source.name not in {"server.cfg", "rcon.cfg", "autoexec.cfg", "banned_user.cfg",
+                                                    "banned_ip.cfg"}:
             if not (config / source.name).exists():
                 copy2(source, config / source.name)
 
@@ -213,14 +213,16 @@ def list_public_inputs(platform: str) -> None:
         print(path)
 
 
-if __name__ == "__main__":
+def main() -> None:
     parser = ArgumentParser(description="Apply Lega packages and configuration to a stopped L4D2 server.")
     parser.add_argument("platform", choices=("windows", "linux"))
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--list-public-inputs", action="store_true", help="List public inputs without installing files.")
     mode.add_argument("--list-instances", type=Path, metavar="LAYOUT", help="List server numbers in the layout.")
-    mode.add_argument("--plan", type=Path, metavar="LAYOUT", help="List instance inputs from a TOML layout without copying.")
-    mode.add_argument("--prepare", type=Path, metavar="LAYOUT", help="Prepare clean instance trees from a shared installation.")
+    mode.add_argument("--plan", type=Path, metavar="LAYOUT",
+                      help="List instance inputs from a TOML layout without copying.")
+    mode.add_argument("--prepare", type=Path, metavar="LAYOUT",
+                      help="Prepare clean instance trees from a shared installation.")
     parser.add_argument("--instance", help="Limit the plan or preparation to one instance number.")
     args = parser.parse_args()
     if args.list_public_inputs:
@@ -241,3 +243,7 @@ if __name__ == "__main__":
                 list_instance_plans(plans)
             else:
                 prepare_instances(args.platform, plans)
+
+
+if __name__ == "__main__":
+    main()

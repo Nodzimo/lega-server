@@ -2,6 +2,8 @@
   <dictionary name="project">
     <words>
       <w>autoreload</w>
+      <w>bbfc</w>
+      <w>bbfcpegi</w>
       <w>buildx</w>
       <w>clientprefs</w>
       <w>condebug</w>
@@ -10,6 +12,7 @@
       <w>endlocal</w>
       <w>errexit</w>
       <w>errorlevel</w>
+      <w>esrb</w>
       <w>gamedata</w>
       <w>gameinfo</w>
       <w>jointeam</w>
@@ -18,12 +21,14 @@
       <w>metamod</w>
       <w>motd</w>
       <w>nodzimo</w>
+      <w>oflc</w>
       <w>pwsh</w>
       <w>rcon</w>
       <w>scalefactor</w>
       <w>setlocal</w>
       <w>sourcemod</w>
       <w>srcds</w>
+      <w>steamapps</w>
       <w>steamcmd</w>
       <w>strictportbind</w>
       <w>usebackq</w>

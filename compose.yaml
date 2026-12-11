@@ -24,14 +24,14 @@ x-port: &port
 services:
   prepare:
     <<: *server
-    profiles: [maintenance]
-    command: [--prepare-game]
+    profiles: [ maintenance ]
+    command: [ --prepare-game ]
     volumes:
       - game:/workspace/lega-server/local/servers/linux
 
   server-1:
     <<: *server
-    command: ["1"]
+    command: [ "1" ]
     ports:
       - { <<: *port, published: "${LEGA_PORT_1:?}", protocol: udp }
       - { <<: *port, published: "${LEGA_PORT_1:?}", protocol: tcp }
@@ -42,7 +42,7 @@ services:
 
   server-2:
     <<: *server
-    command: ["2"]
+    command: [ "2" ]
     ports:
       - { <<: *port, published: "${LEGA_PORT_2:?}", protocol: udp }
       - { <<: *port, published: "${LEGA_PORT_2:?}", protocol: tcp }
@@ -53,7 +53,7 @@ services:
 
   server-3:
     <<: *server
-    command: ["3"]
+    command: [ "3" ]
     ports:
       - { <<: *port, published: "${LEGA_PORT_3:?}", protocol: udp }
       - { <<: *port, published: "${LEGA_PORT_3:?}", protocol: tcp }
@@ -64,7 +64,7 @@ services:
 
   server-4:
     <<: *server
-    command: ["4"]
+    command: [ "4" ]
     ports:
       - { <<: *port, published: "${LEGA_PORT_4:?}", protocol: udp }
       - { <<: *port, published: "${LEGA_PORT_4:?}", protocol: tcp }
@@ -75,7 +75,7 @@ services:
 
   server-5:
     <<: *server
-    command: ["5"]
+    command: [ "5" ]
     ports:
       - { <<: *port, published: "${LEGA_PORT_5:?}", protocol: udp }
       - { <<: *port, published: "${LEGA_PORT_5:?}", protocol: tcp }
@@ -86,7 +86,7 @@ services:
 
   server-6:
     <<: *server
-    command: ["6"]
+    command: [ "6" ]
     ports:
       - { <<: *port, published: "${LEGA_PORT_6:?}", protocol: udp }
       - { <<: *port, published: "${LEGA_PORT_6:?}", protocol: tcp }
