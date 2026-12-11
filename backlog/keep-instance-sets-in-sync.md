@@ -9,8 +9,10 @@ status: ready
 The [layout](../servers/l4d2/layout.toml) assigns profiles to numbered servers. Adding or removing a
 server also affects [local ports](../servers/l4d2/local.env), [local Compose](../compose.yaml) and
 the production Compose definition in the deployment repository. Adding server 7 to the layout alone
-can leave a group launch running only six services. Either repository can trigger a deployment while
-the other still describes the previous set.
+can leave a group launch running only six services. The six-instance deployment and both automatic
+triggers were verified with matching revisions. A coordinated release can pause both triggers while
+publishing matching revisions. The group launcher and deployment still need a check that detects a
+mismatched instance set before launch.
 
 ## Outcome
 
