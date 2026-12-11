@@ -52,6 +52,7 @@ jobs:
           docker push "$IMAGE_NAME"
 
       - name: Trigger Coolify deployment
+        if: ${{ vars.COOLIFY_DEPLOY_PAUSED != 'true' }}
         env:
           COOLIFY_DEPLOY_WEBHOOK: ${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
