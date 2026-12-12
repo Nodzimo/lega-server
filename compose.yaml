@@ -1,6 +1,6 @@
 name: lega
 
-x-server: &server
+x-base: &base
   image: lega-server
   build:
     context: .
@@ -9,6 +9,11 @@ x-server: &server
   init: true
   environment:
     LEGA_MAP: "${LEGA_MAP:?}"
+
+x-server: &server
+  <<: *base
+  stdin_open: true
+  tty: true
 
 x-private: &private
   type: bind
@@ -20,14 +25,14 @@ x-private: &private
 
 services:
   install:
-    <<: *server
+    <<: *base
     profiles: [ maintenance ]
     command: [ --install-game ]
     volumes:
       - game:/workspace/lega-server/local/servers/linux
 
   prepare:
-    <<: *server
+    <<: *base
     profiles: [ maintenance ]
     command: [ --prepare-game ]
     volumes:
