@@ -55,9 +55,17 @@ upload were verified locally with those libraries and the stock `srcds_run` path
    normal launch
    afterward. [Breakpad signal handling](https://github.com/google/breakpad/blob/main/src/client/linux/handler/exception_handler.cc) ·
    [L4D2 console variables](https://convars.l4d2node.org/#sv_crash)
-3. Restart the server with the same game installation. For local Linux Compose, run `docker compose start server`.
-   Accelerator writes the dump under `addons/sourcemod/data/dumps/` relative to the game directory and uploads
-   pending dumps at startup. Look for `Uploaded crash dump: Crash ID:` in
+3. Restart the same numbered instance. Accelerator stores pending dumps in its
+   [persistent SourceMod data](server-layout.md#prepare-instance-files) and uploads them at startup.
+   For a stopped local Docker container, run this from the repository root, replacing `server-3` with the
+   [Compose service](../../compose.yaml) you tested.
+
+   ```sh
+   docker compose --env-file servers/l4d2/local.env start server-3
+   ```
+
+4. Under the instance's `left4dead2/` directory, check `addons/sourcemod/data/dumps/` for pending dumps.
+   Look for `Uploaded crash dump: Crash ID:` in
    `addons/sourcemod/logs/accelerator.log` and open the matching report in Throttle. A symbol-upload error can occur
    independently of a successful minidump
    upload. [Accelerator usage](https://forums.alliedmods.net/printthread.php?t=277703) ·

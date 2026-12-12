@@ -63,13 +63,11 @@ destination instead of creating a link inside the directory it points to.
 [Source server Steam library setup](https://docs.ttt2.neoxult.de/server-owners/manual-install/#steamclientso-fix),
 [GNU Coreutils `ln` reference](https://www.gnu.org/software/coreutils/manual/coreutils.pdf#page=141).
 
-Each container uses the default SRCDS port `27015`. Compose publishes UDP and TCP on the host port assigned to its
-number.
-
 ## Connect And Watch The Console
 
-Join `Lega 3` from the game menu or use `connect <host-LAN-IPv4>:27017`.
+Each instance uses the same port for SRCDS inside the container and for TCP and UDP on the host.
 See [local ports and LAN discovery](server-launch-arguments.md#local-development-ports-and-lan-discovery).
+Join `Lega 3` from the game menu or use `connect <host-LAN-IPv4>:27017`.
 Run `rcon status` after authenticating to confirm the server name and current map.
 [Docker Desktop port publishing](https://docs.docker.com/desktop/features/networking/#how-exposed-ports-work),
 [Server commands](server-commands.md).

@@ -38,7 +38,12 @@ both assignments and rebuild both stopped instances. Each keeps its number, port
 The files under `profiles/<profile>/<target>/` define the complete contents of that profile. Add files to the
 target directory at their destination-relative paths. Keep profile membership in the directory tree and
 instance assignments in the layout. Within a profile, a platform file can replace the corresponding
-`common/` file. Conflicting destinations across selected profiles stop assembly.
+`common/` file. Conflicts between a profile and the base or another selected profile stop assembly.
+
+Both platforms accept a profile containing only `common/`. If a profile has a `windows/` or `linux/` directory,
+the directory for the target platform must contain at least one file. For example, assigning a profile with
+only `common/` and `windows/` to any instance stops the Linux build. This check covers file presence.
+Verify that the required extensions load on each target at startup.
 
 The local menus list the layout numbers in ascending order. Windows starts all listed numbers for `all`.
 Docker starts the server services declared in [Compose](../../compose.yaml). When changing the set of numbers,
@@ -51,12 +56,14 @@ Install and prepare the shared game before assembling instances. The assembler s
 platform packages, then applies common and platform base inputs from both checkouts. It adds the profiles
 assigned to the instance from the shared layout. Keep the two checkouts side by side for local assembly.
 
-Package selection and destinations belong to the assembler. Docker admits Linux package and base trees through
-[`.dockerignore`](../../.dockerignore). The [image check](../../.github/workflows/linux-server-image.yml) compares
-`scripts/lib/assemble-server.py linux --list-public-inputs` in the checkout and in the built image. This compares the
-paths
-of the layout and public package, base, and profile files for Linux and fails if a file is missing from the image. Add
-files to their layer without adding file names to Docker rules or CI.
+The [Linux image build](../../docker/linux/Dockerfile) runs the assembler with `linux --list-public-inputs`
+to validate every profile assigned in the layout. [`.dockerignore`](../../.dockerignore)
+preserves each profile's `windows/` directory without its contents. Removing the directory would make a profile
+with missing Linux files look like a portable `common/` profile.
+
+The [image check](../../.github/workflows/linux-server-image.yml) compares the public input paths in the checkout
+and the image. The inventory includes Linux and common files from unassigned profiles too. Add files to their
+layer without registering individual paths in Docker or CI.
 
 Keep shared installations in `local/servers/<platform>/`. Use the platform launchers to prepare and start
 the selected instances. See [Windows startup](windows-dedicated-server.md#install-assemble-and-start)
