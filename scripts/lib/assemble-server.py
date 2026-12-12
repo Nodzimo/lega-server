@@ -79,6 +79,11 @@ def read_layout(layout: Path) -> dict[str, list[str]]:
         raise ValueError(f"{layout}: expected a nonempty [instances] table")
     if not all(fullmatch(r"[1-9][0-9]*", number) for number in instances):
         raise ValueError(f"{layout}: instance numbers must be positive integers")
+    for number, profiles in instances.items():
+        if not isinstance(profiles, list) or not all(
+                isinstance(name, str) and fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) for name in profiles
+        ):
+            raise ValueError(f"Instance {number}: expected a list of profile names")
 
     return dict(sorted(instances.items(), key=lambda item: int(item[0])))
 
@@ -88,11 +93,6 @@ def instance_plans(platform: str, instances: dict[str, list[str]]) -> dict[str, 
     base.update(collect_base_files(platform))
     plans = {}
     for number, profiles in instances.items():
-        if not isinstance(profiles, list) or not all(
-                isinstance(name, str) and fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) for name in profiles
-        ):
-            raise ValueError(f"Instance {number}: expected a list of profile names")
-
         files = base.copy()
         for profile in sorted(set(profiles)):
             for path, source in collect_profile_files(platform, profile).items():
@@ -202,7 +202,12 @@ def prepare_instances(platform: str, plans: dict[str, dict[Path, Path]]) -> None
 
 
 def list_public_inputs(platform: str) -> None:
-    inputs = [(REPOSITORY / GAME / "layout.toml").resolve(strict=True), *collect_package_files(platform).values()]
+    layout = REPOSITORY / GAME / "layout.toml"
+    instances = read_layout(layout)
+    for profile in {name for profiles in instances.values() for name in profiles}:
+        collect_profile_files(platform, profile)
+
+    inputs = [layout, *collect_package_files(platform).values()]
     for directory in base_directories(REPOSITORY / GAME, platform):
         inputs.extend(collect_files(directory).values())
     for profile in (REPOSITORY / GAME / "profiles").glob("*"):

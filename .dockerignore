@@ -8,3 +8,6 @@
 !servers/l4d2/packages/*/linux/**
 !servers/l4d2/profiles/*/common/**
 !servers/l4d2/profiles/*/linux/**
+# Keep the directory for platform validation, but omit all Windows files.
+!servers/l4d2/profiles/*/windows
+servers/l4d2/profiles/*/windows/**

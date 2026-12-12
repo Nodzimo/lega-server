@@ -21,5 +21,6 @@ RUN /usr/games/steamcmd +quit \
 
 COPY scripts/ /workspace/lega-server/scripts/
 COPY servers/l4d2/ /workspace/lega-server/servers/l4d2/
+RUN python3 /workspace/lega-server/scripts/lib/assemble-server.py linux --list-public-inputs > /dev/null
 
 ENTRYPOINT ["/bin/sh", "/usr/local/bin/start-server"]
